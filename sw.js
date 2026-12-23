@@ -1,0 +1,23 @@
+// Change the version number whenever you edit index.html, so phones fetch the new copy.
+const CACHE = 'trip-compare-v1';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('trip-compare-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  const font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (e.request.method !== 'GET' || (url.origin !== location.origin && !font)) return;
+  // Saved copy first, so it opens without a signal.
+  e.respondWith(caches.match(e.request, { ignoreSearch: !font }).then(hit => hit || fetch(e.request).then(res => {
+    const copy = res.clone();
+    if (res.ok || res.type === 'opaque') e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
+    return res;
+  })));
+});
