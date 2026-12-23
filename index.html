@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hyderabad trip compare</title>
-<meta name="claude:search" content="A travel cost comparison tool for day trips from Hyderabad to Swarnagiri temple, Yadagirigutta or any other place. Pick your area or paste a map pin, set people and leaving time, and it ranks own bike, bus, train, Uber, Ola, round-trip cab and self-drive by round-trip cost, with boarding steps. Marigold and aubergine look. Also known as a trip planner, route or fare calculator.">
+<meta name="claude:search" content="A travel cost comparison tool for day trips from Hyderabad to any place, with full bus and train steps for Swarnagiri and Yadagirigutta temples. Type a place, choose from the suggestions, set people and leaving time, and it ranks own bike, bus, train, Uber, Ola, round-trip cab and self-drive by round-trip cost, with boarding steps. Marigold and aubergine look. Also known as a trip planner, route or fare calculator.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ffc21a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a26);--ink:light-dark(#2b1038,#f8eefc);--band:light-dark(#ffc21a,#3a1650);--soft:light-dark(#fff3cf,#2b1238);--line:light-dark(#dccfe2,#54386a);--mute:light-dark(#66506f,#c9b5d4);--hot:light-dark(#c4183a,#ff8a9b);--bar:light-dark(#2b1038,#ffc21a)}
@@ -26,25 +28,24 @@ form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-
 label{display:block;font-weight:700;font-size:15px}label input,label select{font-weight:400;margin-top:4px}
 .w2{grid-column:span 2}#status{margin:12px 0 0}
 @media(max-width:640px){form{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#gps{margin-top:14px;background:var(--ink);color:var(--bg);border:0;padding:8px 18px;font-weight:700;cursor:pointer}
+.cb{position:relative}.dd{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;max-height:340px;overflow-y:auto}.dd div{padding:9px 12px;cursor:pointer;line-height:1.3}.dd div+div{border-top:1px solid var(--line)}.dd small{display:block;font-size:14px;color:var(--mute)}.dd .on,.dd div:hover{background:var(--soft)}
+#gps,#rf{background:var(--ink);color:var(--bg);border:0;padding:8px 18px;font-weight:700;cursor:pointer}#gps,#rf{margin-top:14px}
 [hidden]{display:none!important}
 </style>
 <header><div class="in">
 <div class="top"><div><h1>Cheapest way there and back</h1><p>Every way to make the trip from your doorstep, ranked by round-trip cost, with where to board and where to get down.</p></div>
 <svg viewBox="0 0 190 150" aria-hidden="true"><path d="M0 150Q50 108 95 106T190 150Z" fill="#7a2f8c"/><path d="M95 106Q150 110 190 150H95Z" fill="#5a1f6b"/><g fill="#fff"><path d="M50 108h90v-16H50zM57 90h76V75H57zM65 73h60V59H65zM73 57h44V44H73zM80 42h30V31H80z"/></g><g fill="#e8d3ef"><path d="M95 108h45v-16H95zM95 90h38V75H95zM95 73h30V59H95zM95 57h22V44H95zM95 42h15V31H95z"/></g><path d="M80 29q15-16 30 0z" fill="#ff8c1a"/><path d="M95 21V7" stroke="#c4183a" stroke-width="3"/><path d="M96 6l15 5-15 5z" fill="#c4183a"/><path d="M85 108V90q10-12 20 0v18z" fill="#2b1038"/><path d="M95 108q-14 18 8 26t-6 16" fill="none" stroke="#ffc21a" stroke-width="6"/></svg></div>
 <form id="f">
-<label class="w2">Going to<select id="dest"><option value="sw">Swarnagiri temple, Bhuvanagiri</option><option value="ya">Yadagirigutta temple</option><option value="other">Another place</option></select></label>
-<label class="w2">Starting from<select id="area"></select></label>
-<label class="w2" id="lName" hidden>Place name<input id="oname" placeholder="For example, Nagarjuna Sagar"></label>
-<label class="w2" id="lFare" hidden>Bus or train fare, one way per person (₹)<input id="ofare" type="number" min="0" placeholder="Leave empty if unknown"></label>
-<label class="w2">Exact location (optional)<input id="pin" placeholder="17.4401, 78.3489 or full Google Maps link" autocomplete="off"></label>
-<label>One way (km)<input id="km" type="number" min="1" max="2000" step="1"></label>
+<div class="w2 cb"><label for="to">Going to</label><input id="to" role="combobox" aria-expanded="false" aria-controls="toL" aria-autocomplete="list" autocomplete="off" placeholder="Type any place"><div class="dd" id="toL" role="listbox" aria-label="Destination suggestions" hidden></div></div>
+<div class="w2 cb"><label for="from">Starting from</label><input id="from" role="combobox" aria-expanded="false" aria-controls="fromL" aria-autocomplete="list" autocomplete="off" placeholder="Area, address or map pin"><div class="dd" id="fromL" role="listbox" aria-label="Start suggestions" hidden></div></div>
+<label>One way (km)<input id="km" type="number" min="1" max="5000" step="any"></label>
 <label>People<input id="n" type="number" min="1" max="12"></label>
 <label>Women using free bus<input id="wom" type="number" min="0" max="12"></label>
+<label class="w2" id="lFare" hidden>Bus or train fare, one way each (₹)<input id="ofare" type="number" min="0" placeholder="Leave empty to estimate"></label>
 <label>Leave home at<input id="t" type="time"></label>
 <label>Show<select id="show"><option value="all">All ways</option><option value="pub">Bus and train</option><option value="cab">Cabs</option><option value="own">Drive or ride myself</option></select></label>
 <label>Sort by<select id="sort"><option value="cost">Cheapest</option><option value="time">Fastest</option></select></label>
-</form><button id="gps" type="button" hidden>Use my location</button><p id="status" role="status"></p>
+</form><button id="gps" type="button" hidden>Use my location</button> <button id="rf" type="button">Fetch road distance</button><input type="hidden" id="man"><input type="hidden" id="dest"><input type="hidden" id="oname"><input type="hidden" id="oat"><input type="hidden" id="area"><input type="hidden" id="pin"><input type="hidden" id="pname"><p id="status" role="status"></p>
 </div></header>
 <style>
 main{padding-block:26px 40px}
@@ -66,6 +67,8 @@ details.o{border-top:1.5px solid var(--line)}details.o:last-child{border-bottom:
 .lnk a{background:var(--ink);color:var(--bg);text-decoration:none;padding:10px 16px;border-radius:8px;min-height:44px}
 @media(max-width:640px){.o>summary{grid-template-columns:minmax(0,1fr) auto 1em}.bar{grid-column:1/-1;grid-row:2;height:10px}.body{grid-template-columns:minmax(0,1fr);padding:14px}}
 </style>
+<style>#map{height:min(380px,52vh);background:var(--soft);z-index:0}.leaflet-container{font:14px Mukta,system-ui,sans-serif!important}.leaflet-tooltip{font-size:14px;font-weight:700}@media(max-width:640px){#map{height:300px}}</style>
+<div id="map" role="region" aria-label="Map of the route" hidden></div>
 <main class="in"><h2 id="best"></h2><p id="sub"></p><div id="list"></div></main>
 <style>
 .rates{background:var(--band);padding-block:28px}.rates h2,.src h2{font-size:28px}.rates p{margin:6px 0 14px;max-width:68ch}
@@ -73,7 +76,7 @@ details.o{border-top:1.5px solid var(--line)}details.o:last-child{border-bottom:
 #reset{margin-top:16px;background:var(--ink);color:var(--bg);border:0;padding:8px 18px;font-weight:700;cursor:pointer}
 .src{padding-block:28px 48px}.src ul{padding-left:1.2em;max-width:80ch}.src li{margin-bottom:8px}
 </style>
-<section class="rates"><div class="in"><h2>Change the rates</h2><p>Put in your own bike’s mileage or the price an app just quoted you, and the ranking updates.</p><div class="g" id="rates"></div><button id="reset" type="button">Reset everything</button></div></section>
+<section class="rates"><div class="in"><h2>Change the rates</h2><p>For exact cab and rental costs, type the round-trip total the app shows you. It replaces the estimate in the ranking.</p><div class="g" id="rates"></div><button id="reset" type="button">Reset everything</button></div></section>
 <section class="src in"><h2>Where the numbers come from</h2>
 <p>Checked 23 December 2026. This page cannot see live seats, surge or cab availability, so confirm in the app before you leave. Once opened on your phone from its own website, it also works offline with these saved prices. Links to maps and booking sites need internet.</p>
 <ul>
@@ -83,110 +86,212 @@ details.o{border-top:1.5px solid var(--line)}details.o:last-child{border-bottom:
 <li><b>Round-trip cab:</b> scaled from <a href="https://www.makemytrip.com/car-rental/hyderabad-yadagirigutta-cab-services.html">MakeMyTrip’s ₹2,674</a> for Yadagirigutta, minimum ₹2,000. Some operators bill at least 250 to 300 km a day, about ₹4,250.</li>
 <li><b>Petrol</b> <a href="https://www.goodreturns.in/petrol-price-in-telangana-s31.html">₹116.15 a litre</a>. <b>Toll</b> at Gudur <a href="https://tolledge.in/toll-tax/state/telangana">₹125 one way</a>; ₹190 return is an estimate from last year’s return discount.</li>
 <li><b>Rentals:</b> hatchbacks <a href="https://zymo.app/self-drive-car-rental-in-hyderabad">₹1,100 to ₹1,600 a day</a>; Activa <a href="https://www.royalbrothers.com/hyderabad/bike-rentals/tariff">₹24 an hour, 24-hour minimum</a>.</li>
+<li><b>Bus fares for other places</b> are estimates fitted to known 2026 fares near Hyderabad, with the gaps between bus types taken from <a href="https://github.com/Aditi-Maddela/prayaana-vaani">TGSRTC’s per-km rates</a>. City bus fares start at <a href="https://telanganatoday.com/rtc-bus-fares-hiked-in-hyderabad-commuters-to-pay-more">₹15 since October 2025</a>.</li>
 <li><b>Trains:</b> <a href="https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG">eRail</a>. <b>Metro:</b> <a href="https://hyderabadmail.com/hyderabad-metro/">₹12 to ₹75 fare chart</a>. <b>Free bus for women:</b> <a href="https://prakshalana.in/en/ts-mahalakshmi-free-bus-gas-en/">Mahalakshmi scheme</a>, Telangana residents with ID.</li>
-<li><b>Distances, travel times and auto fares</b> are estimates. Open the route in Google Maps for your exact kilometres, then type them in.</li>
+<li><b>Road distance</b> is fetched for your start point from OSRM, run by FOSSGIS, on map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Your start and destination are sent to that service. Map pictures come from OpenStreetMap. Place suggestions come from <a href="https://open-meteo.com/">Open-Meteo</a> and GeoNames, and “Search all places” from OpenStreetMap, so what you type there is sent to them. Fetched routes are saved for offline use.</li>
+<li><b>Travel times</b> add about 60% to the empty-road time and are not live traffic. <b>Auto fares</b> are estimates.</li>
+<li><b>Outer Ring Road</b> <a href="https://orrhyderabad.in/faq/">does not allow two-wheelers</a>. Car toll there was last published at <a href="https://thebusinesstoll.com/ghatkesar-orr-toll-plaza-hyderabad/">₹2.44 per km</a>.</li>
 </ul></section>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
-const dur=m=>{m=Math.round(m/5)*5;return (m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')};
+const dur=m=>{m=Math.round(m/5)*5;return ((m>=60?Math.floor(m/60)+' h ':'')+(m%60||!m?m%60+' min':'')).trim()};
 const clk=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
 const M=s=>s.split(' ').map(x=>{const[a,b]=x.split(':');return a*60+ +b});
 const hav=(a,b)=>{const r=Math.PI/180,p=Math.sin((b[0]-a[0])*r/2),q=Math.sin((b[1]-a[1])*r/2);return 12742*Math.asin(Math.sqrt(p*p+Math.cos(a[0]*r)*Math.cos(b[0]*r)*q*q))};
-const metro={'Miyapur':[17.4965,78.3731],'JNTU College':[17.4985,78.3888],'KPHB Colony':[17.4937,78.4017],'Kukatpally':[17.485,78.4117],'Balanagar':[17.4767,78.422],'Erragadda':[17.4572,78.4334],'Ameerpet':[17.4357,78.4446],'Punjagutta':[17.429,78.451],'Khairatabad':[17.4118,78.4604],'Lakdi-ka-pul':[17.4047,78.4651],'Nampally':[17.3924,78.4702],'MG Bus Station':[17.3788,78.4858],'Malakpet':[17.3772,78.4944],'Dilsukhnagar':[17.3687,78.5254],'LB Nagar':[17.3497,78.5475],'Raidurg':[17.4424,78.377],'Hitec City':[17.449,78.383],'Madhapur':[17.4373,78.4007],'Yusufguda':[17.4353,78.4268],'Begumpet':[17.4376,78.4572],'Paradise':[17.4436,78.4855],'JBS Parade Ground':[17.4479,78.4976],'Secunderabad East':[17.4357,78.5055],'Tarnaka':[17.4282,78.5288],'Habsiguda':[17.4187,78.5406],'RTC X Roads':[17.4063,78.4959],'Narayanaguda':[17.3956,78.4901],'Uppal':[17.3996,78.56],'Nagole':[17.3908,78.5587]};
+const LINES={
+Red:[['Miyapur',17.4964,78.3731],['JNTU College',17.4987,78.3888],['KPHB Colony',17.4938,78.4018],['Kukatpally',17.4851,78.4116],['Balanagar',17.4787,78.418],['Moosapet',17.4725,78.4245],['Bharat Nagar',17.464,78.4297],['Erragadda',17.4568,78.4334],['ESI Hospital',17.4475,78.4383],['SR Nagar',17.4415,78.4417],['Ameerpet',17.4357,78.4446],['Punjagutta',17.4286,78.451],['Irrum Manzil',17.4205,78.456],['Khairatabad',17.4128,78.4602],['Lakdi-ka-pul',17.4038,78.4657],['Assembly',17.3978,78.4708],['Nampally',17.3924,78.4702],['Gandhi Bhavan',17.387,78.473],['Osmania Medical College',17.3824,78.4805],['MG Bus Station',17.3788,78.4855],['Malakpet',17.3772,78.494],['New Market',17.3734,78.5031],['Musarambagh',17.3711,78.512],['Dilsukhnagar',17.3686,78.5257],['Chaitanyapuri',17.3683,78.5358],['Victoria Memorial',17.3607,78.544],['LB Nagar',17.3497,78.5475]],
+Blue:[['Nagole',17.3908,78.5587],['Uppal',17.4001,78.5602],['Stadium',17.4065,78.555],['NGRI',17.4123,78.5497],['Habsiguda',17.4187,78.5406],['Tarnaka',17.428,78.531],['Mettuguda',17.4355,78.5196],['Secunderabad East',17.4357,78.5055],['Parade Ground',17.4434,78.4971],['Paradise',17.4435,78.4851],['Rasoolpura',17.4433,78.4758],['Prakash Nagar',17.4448,78.4652],['Begumpet',17.4375,78.4567],['Ameerpet',17.4357,78.4446],['Madhura Nagar',17.4363,78.4375],['Yusufguda',17.4351,78.4287],['Jubilee Hills Road No 5',17.4306,78.422],['Jubilee Hills Check Post',17.43,78.4135],['Peddamma Gudi',17.4307,78.408],['Madhapur',17.4372,78.399],['Durgam Cheruvu',17.4428,78.3875],['Hitec City',17.4489,78.3831],['Raidurg',17.4422,78.3773]],
+Green:[['JBS Parade Ground',17.4479,78.4976],['Secunderabad West',17.4338,78.4987],['Gandhi Hospital',17.4255,78.5015],['Musheerabad',17.418,78.4994],['RTC X Roads',17.4063,78.4959],['Chikkadpally',17.4005,78.494],['Narayanguda',17.3956,78.4901],['Sultan Bazar',17.3835,78.484],['MG Bus Station',17.3788,78.4855]]};
+const metro={};Object.values(LINES).flat().forEach(x=>metro[x[0]]=[x[1],x[2]]);
+// Shortest metro trip: distance, fare zone and which line to take in which direction.
+function mroute(a,b){const N={},add=(x,y,k,l,d)=>(N[x]=N[x]||[]).push([y,k,l,d]);
+ for(const l in LINES){const S=LINES[l],T=[S[0][0],S[S.length-1][0]];for(let i=1;i<S.length;i++){const k=hav([S[i-1][1],S[i-1][2]],[S[i][1],S[i][2]])*1.04;add(l+S[i-1][0],l+S[i][0],k,l,T[1]);add(l+S[i][0],l+S[i-1][0],k,l,T[0])}}
+ const link=(x,y)=>{add(x,y,2,'',y);add(y,x,2,'',x)};link('RedAmeerpet','BlueAmeerpet');link('RedMG Bus Station','GreenMG Bus Station');link('BlueParade Ground','GreenJBS Parade Ground');
+ const nm=k=>k.replace(/^(Red|Blue|Green)/,''),Q={},P={},done=new Set();Object.keys(N).forEach(k=>{if(nm(k)===a)Q[k]=0});
+ for(;;){const u=Object.keys(Q).filter(k=>!done.has(k)).sort((x,y)=>Q[x]-Q[y])[0];if(!u)return null;done.add(u);
+  if(nm(u)===b){const E=[];for(let k=u;P[k];k=P[k][0])E.unshift([P[k][0],k,...P[k].slice(1)]);const legs=[];let km=0;
+   for(const[x,y,k,l,d]of E){if(!l)continue;km+=k;const z=legs[legs.length-1];if(z&&z.l===l){z.to=nm(y);z.n++}else legs.push({l,d,from:nm(x),to:nm(y),n:1})}
+   return{a,km,legs,fare:mFare(km),m:km*2.15+4+(legs.length-1)*6}}
+  for(const[v,k,l,d]of N[u])if(Q[v]==null||Q[u]+k<Q[v]){Q[v]=Q[u]+k;P[v]=[u,k,l,d]}}}
+const mtext=R=>(R.a!==R.legs[0].from?[`At the interchange, walk across to ${R.legs[0].from}.`]:[]).concat(R.legs.map((g,i)=>`${i?'Change to':'Take'} the ${g.l} Line at ${g.from} towards ${g.d}. Ride ${g.n} stop${g.n>1?'s':''} and get down at ${g.to}.`)).concat(`Metro ticket ${inr(R.fare)} each for ${R.km.toFixed(1)} km, about ${dur(R.m)}.`);
 const areas=Object.assign({'Gachibowli':[17.4401,78.3489],'Kondapur':[17.4699,78.3578],'Lingampally':[17.4948,78.3186],'Patancheru':[17.528,78.266],'Bachupally':[17.544,78.364],'Kokapet':[17.395,78.333],'Manikonda':[17.401,78.3762],'Tolichowki':[17.399,78.416],'Mehdipatnam':[17.395,78.44],'Banjara Hills':[17.415,78.435],'Charminar':[17.3616,78.4747],'Shamshabad':[17.2603,78.3969],'Kompally':[17.535,78.485],'Medchal':[17.6297,78.4814],'Alwal':[17.502,78.508],'Malkajgiri':[17.453,78.529],'ECIL':[17.473,78.568],'Boduppal':[17.4139,78.5783],'Ghatkesar':[17.4497,78.6853],'Vanasthalipuram':[17.33,78.565],'Hayathnagar':[17.327,78.605]},metro);
-delete areas['MG Bus Station'];delete areas['JBS Parade Ground'];delete areas['Secunderabad East'];areas['Koti / MGBS']=metro['MG Bus Station'];areas['Secunderabad']=metro['Secunderabad East'];areas['JBS']=metro['JBS Parade Ground'];
+delete areas['MG Bus Station'];delete areas['JBS Parade Ground'];delete areas['Parade Ground'];delete areas['Secunderabad West'];delete areas['Secunderabad East'];areas['Koti / MGBS']=metro['MG Bus Station'];areas['Secunderabad']=metro['Secunderabad East'];areas['JBS']=metro['JBS Parade Ground'];
 const stops={'Uppal X Roads':[17.4018,78.5602],'Medipally':[17.408,78.607],'Ghatkesar':[17.4497,78.6853],'Bibinagar':[17.471,78.796]};
 const D={
- sw:{n:'Swarnagiri temple',q:'Swarnagiri Venkateswara Swamy Temple, Bhuvanagiri',at:[17.5,78.87],up:38.7,ug:14.9,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-bhongir-telangana/',toll:190},
- ya:{n:'Yadagirigutta temple',q:'Sri Lakshmi Narasimha Swamy Temple, Yadagirigutta',at:[17.589,78.944],up:53,ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-yadagirigutta-telangana/',toll:190},
+ sw:{n:'Swarnagiri temple',q:'Swarnagiri Venkateswara Swamy Temple, Bhuvanagiri',at:[17.4938125,78.8510625],up:35.4,ug:14.9,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-bhongir-telangana/',toll:190},
+ ya:{n:'Yadagirigutta temple',q:'Sri Lakshmi Narasimha Swamy Temple, Yadagirigutta',at:[17.5889608,78.9443093],up:56.3,ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-yadagirigutta-telangana/',toll:190},
  other:{n:'your destination',ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/intercity/',toll:0}};
-const R=[['petrol','Petrol (₹/litre)',116.15],['bikeM','Bike mileage (km/litre)',45],['carM','Car mileage (km/litre)',15],['toll','Car toll, return (₹)',190],['selfR','Self-drive car (₹/day)',1500],['scoR','Rented scooter (₹/day)',600],['uberR','Uber Go (₹/km)',14.9],['olaR','Ola Mini (₹/km)',11],['rtR','Round-trip cab (₹/km)',20.5],['autoR','Auto (₹/km)',15]];
+const R=[['petrol','Petrol (₹/litre)',116.15],['bikeM','Bike mileage (km/litre)',45],['carM','Car mileage (km/litre)',15],['toll','Car toll, return (₹)',190],['selfR','Self-drive car (₹/day)',1500],['scoR','Rented scooter (₹/day)',600],['uberR','Uber Go (₹/km)',14.9],['olaR','Ola Mini (₹/km)',11],['rtR','Round-trip cab (₹/km)',20.5],['autoR','Auto (₹/km)',15],['qUber','Uber quote, round trip (₹)',''],['qOla','Ola quote, round trip (₹)',''],['qCab','Round-trip cab quote (₹)',''],['qSelf','Self-drive rent quote (₹)','']];
 $('rates').innerHTML=R.map(r=>`<label>${r[1]}<input id="${r[0]}" type="number" min="0" step="any"></label>`).join('');
-$('area').innerHTML='<option value="">My distance only</option>'+Object.keys(areas).sort().map(a=>`<option>${a}</option>`).join('');
-const ids=['dest','area','oname','ofare','pin','km','n','wom','t','show','sort',...R.map(r=>r[0])];
-const base={dest:'sw',area:'Miyapur',oname:'',ofare:'',pin:'',km:75,n:2,wom:0,t:'07:00',show:'all',sort:'cost'};R.forEach(r=>base[r[0]]=r[2]);
+const ids=['dest','area','oname','oat','ofare','pin','pname','man','km','n','wom','t','show','sort',...R.map(r=>r[0])];
+const base={dest:'sw',area:'Miyapur',oname:'',oat:'',ofare:'',pin:'',pname:'',man:'',km:62,n:2,wom:0,t:'07:00',show:'all',sort:'cost'};R.forEach(r=>base[r[0]]=r[2]);
 const get=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
-const put=s=>ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});
+const put=s=>{ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(!D[$('dest').value]||$('dest').value==='other'&&!$('oat').value)$('dest').value='sw';names()};
+const names=()=>{const d=$('dest').value;$('to').value=d==='other'?$('oname').value:D[d].n;$('from').value=$('pin').value?$('pname').value||'Pinned location':$('area').value};
 const val=i=>Math.max(0,parseFloat($(i).value)||0);
 const pinAt=()=>{const s=$('pin').value;const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*(?:,|%2C)\s*\+?(-?\d{1,3}\.\d+)/i);return m?[+m[1],+m[2]]:null};
 const home=()=>pinAt()||areas[$('area').value]||null;
+const destAt=()=>{const d=D[$('dest').value];if(d.at)return d.at;const o=$('oat').value.split(',').map(Number);return o.length===2&&o.every(isFinite)?o:null};
+let info=null,busy='',tok=0;
+const rd=(h,k,pt)=>info?.t?.[k]!=null?info.t[k]:hav(h,pt)*1.2;
+const rd2=(d,k,pt)=>info?.u?.[k]!=null?info.u[k]:hav(d,pt)*1.2;
 const far=()=>{const h=home();return h&&hav(h,stops['Uppal X Roads'])>80};
-function autoKm(){const h=home(),d=D[$('dest').value];if(!h||!d.at)return;
- const a=hav(h,stops['Uppal X Roads'])*1.35+d.up,b=hav(h,d.at)*(h[1]>78.57?1.15:1.35);$('km').value=Math.max(1,Math.round(Math.min(a,b)))}
+const UP=[17.4018,78.5602],ll=p=>p[1].toFixed(5)+','+p[0].toFixed(5);
+function autoKm(){const h=home(),d=destAt();if(!h||!d||$('man').value)return;
+ if(info?.city){$('km').value=info.city;return}
+ const up=D[$('dest').value].up,a=up?hav(h,UP)*1.2+up:1e9,b=hav(h,d)*1.25;$('km').value=Math.max(1,Math.round(Math.min(a,b)))}
+const OS='https://router.project-osrm.org/',wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJ(u){const c=new AbortController(),x=setTimeout(()=>c.abort(),15000);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(x)}}
+const cache=()=>{try{return JSON.parse(localStorage.getItem('triproads2'))||{}}catch(e){return{}}};
+// Fetches the driving routes and the distance to every bus stop and metro station. One request a second, as the service asks.
+async function road(force){
+ const h=home(),d=destAt(),me=++tok;info=null;busy='';
+ if(!h||!d){autoKm();draw();return}
+ const key=ll(h)+';'+ll(d),c=cache();if(force)$('man').value='';
+ if(c[key]&&!force){info=c[key];autoKm();save();draw();return}
+ busy='Fetching the road distance…';autoKm();draw();
+ try{
+  const one=async pts=>{const j=await getJ(OS+'route/v1/driving/'+pts.map(ll).join(';')+'?overview=simplified&geometries=geojson');if(j.code!=='Ok')throw Error(j.code);const o=j.routes[0];return[Math.round(o.distance/100)/10,o.duration/60,(o.geometry?.coordinates||[]).map(q=>[+q[1].toFixed(4),+q[0].toFixed(4)])]};
+  const n={at:Date.now()},f=await one([h,d]);if(me!==tok)return;[n.fast,n.fastM,n.line]=f;[n.city,n.cityM]=f;
+  if(D[$('dest').value].up&&h[1]<=78.6&&hav(h,UP)>1&&!far()){await wait(1100);const v=await one([h,UP,d]);if(me!==tok)return;n.fline=n.line;[n.city,n.cityM,n.line]=v;n.via=1}
+  info=n;autoKm();draw();
+  if(!far()){await wait(1100);if(me!==tok)return;
+   const L=[...Object.entries(metro).map(e=>['m:'+e[0],e[1]]),...Object.entries(stops).map(e=>['s:'+e[0],e[1]])];
+   try{const j=await getJ(OS+'table/v1/driving/'+[h,d,...L.map(x=>x[1])].map(ll).join(';')+'?sources=0;1&annotations=distance');if(me!==tok)return;
+    if(j.code==='Ok'){n.t={};n.u={};L.forEach((x,i)=>{const m=j.distances[0][i+2],q=j.distances[1]?.[i+2];if(m!=null)n.t[x[0]]=Math.round(m/10)/100;if(q!=null)n.u[x[0]]=Math.round(q/10)/100})}}catch(e){if(me!==tok)return}}
+  const z=cache();z[key]=n;try{localStorage.setItem('triproads2',JSON.stringify(Object.fromEntries(Object.entries(z).sort((a,b)=>b[1].at-a[1].at).slice(0,25))))}catch(e){}
+  busy=''}catch(e){if(me!==tok)return;if(!info)busy=navigator.onLine===false?'You are offline, so this distance is an estimate. Tap “Fetch road distance” when you have internet.':'Could not reach the road service, so this distance is an estimate. Try “Fetch road distance” again.';else busy=''}
+ save();draw()}
+// Popular places with positions from Wikipedia, so they are suggested offline too.
+const POP=[['Nagarjuna Sagar Dam','Nalgonda',16.57556,79.31167],['Srisailam Mallikarjuna Temple','Andhra Pradesh',16.07417,78.86806],['Srisailam Dam','Andhra Pradesh',16.08972,78.89833],['Ramoji Film City','Hyderabad',17.252,78.681],['Sanghi Temple','Hyderabad',17.2668,78.6758],['Chilkur Balaji Temple','Hyderabad',17.35833,78.29861],['Statue of Equality','Muchintal',17.186,78.3332],['Golconda Fort','Hyderabad',17.38306,78.40111],['Charminar','Hyderabad',17.36163,78.47467],['Salar Jung Museum','Hyderabad',17.37143,78.48035],['Nehru Zoological Park','Hyderabad',17.35111,78.44972],['Birla Mandir','Hyderabad',17.40619,78.46906],['Hussain Sagar','Hyderabad',17.42477,78.47332],['Hyderabad Airport (RGIA)','Shamshabad',17.2403,78.4294],['Bhongir Fort','Bhuvanagiri',17.51569,78.89267],['Kolanupaka Jain Temple','Aler',17.6997,79.0375],['Komuravelli Mallanna Temple','Siddipet',17.93,78.8963],['Wargal Saraswati Temple','Siddipet',17.77611,78.61528],['Ananthagiri Hills','Vikarabad',17.312,77.863],['Medak Cathedral','Medak',18.0537,78.2671],['Pocharam Wildlife Sanctuary','Medak',18.125,78.2],['Thousand Pillar Temple','Warangal',18.00372,79.57475],['Ramappa Temple','Mulugu',18.25917,79.94333],['Medaram','Mulugu',18.24194,80.08528],['Pakhal Lake','Warangal',17.95278,80.00139],['Bogatha Waterfall','Mulugu',18.47614,80.50003],['Bhadrachalam Temple','Bhadradri Kothagudem',17.66692,80.88276],['Basar Saraswati Temple','Nirmal',18.87778,77.95639],['Kuntala Waterfall','Adilabad',19.285,78.503],['Mallela Theertham','Nagarkurnool',16.26614,78.8564],['Alampur Jogulamba Temple','Gadwal',15.877,78.132],['Bidar Fort','Karnataka',17.92444,77.52667],['Kanaka Durga Temple','Vijayawada',16.51903,80.62149],['Tirumala Venkateswara Temple','Tirupati',13.68325,79.34719]].map(x=>({n:x[0],d:x[1],at:[x[2],x[3]]}));
+const TOP=[{n:D.sw.n,d:'Bhuvanagiri. Full bus and train steps',at:D.sw.at},{n:D.ya.n,d:'Yadadri. Full bus and train steps',at:D.ya.at}];
+const plain=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,''),low=t=>plain(t).toLowerCase();
+const coord=t=>{const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d{2,})\s*(?:,|%2C)\s*\+?(-?\d{1,3}\.\d{2,})/i);return m?[+m[1],+m[2]]:null};
+function local(q,from){const w=low(q).split(/\s+/).filter(Boolean),A=from?[...Object.keys(areas).sort().map(a=>({n:a,d:'Hyderabad',area:a,at:areas[a]})),...(w.length?POP:[])]:[...TOP,...POP,...(w.length?Object.keys(areas).map(a=>({n:a,d:'Hyderabad',at:areas[a]})):[])];
+ return A.filter(x=>{const t=low(x.n+' '+x.d);return w.every(k=>t.includes(k))}).sort((a,b)=>w.length?low(b.n).startsWith(w[0])-low(a.n).startsWith(w[0]):0)}
+function choose(from,x){$('man').value='';
+ if(from){$('area').value=x.area||'';$('pin').value=x.area?'':x.at.map(v=>v.toFixed(6)).join(', ');$('pname').value=x.area?'':x.n}
+ else{const k=['sw','ya'].find(k=>hav(D[k].at,x.at)<.6&&(x.n===D[k].n||/temple|swamy|devasthanam|swarnagiri/i.test(x.n)))||'other';$('dest').value=k;$('oname').value=k==='other'?x.n:'';$('oat').value=k==='other'?x.at.map(v=>v.toFixed(6)).join(', '):'';$('ofare').value='';$('uberR').value=D[k].ug;$('toll').value=D[k].toll}
+ ['qUber','qOla','qCab','qSelf'].forEach(q=>$(q).value='');names();save();road()}
+function combo(from){const el=$(from?'from':'to'),box=$(from?'fromL':'toL');let L=[],on=-1,run=0,timer;
+ const close=()=>{box.hidden=true;el.setAttribute('aria-expanded','false');el.removeAttribute('aria-activedescendant');on=-1};
+ const show=(items,note)=>{L=items;on=-1;box.textContent='';
+  items.forEach((x,i)=>{const o=document.createElement('div');o.setAttribute('role','option');o.id=box.id+i;o.append(x.n);if(x.d){const m=document.createElement('small');m.textContent=x.d;o.append(m)}o.addEventListener('pointerdown',e=>e.preventDefault());o.addEventListener('click',()=>pick(i));box.append(o)});
+  if(note){const m=document.createElement('div');m.style.cursor='default';m.textContent=note;box.append(m)}
+  box.hidden=!box.childElementCount;el.setAttribute('aria-expanded',String(!box.hidden));el.removeAttribute('aria-activedescendant')};
+ const pick=i=>{const x=L[i];if(!x)return;if(x.deep){deep(x.deep);return}run++;clearTimeout(timer);close();if(x.gps)$('gps').click();else choose(from,x);el.blur()};
+ const more=q=>({n:`Search all places for “${q}”`,d:'Temples, hotels, streets and addresses',deep:q});
+ async function deep(q){const me=++run;clearTimeout(timer);show([],'Searching…');
+  try{const j=await getJ('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=in&viewbox=77.3,18.6,80.3,16.2&q='+encodeURIComponent(q));if(me!==run)return;
+   const R=j.map(x=>{const p=x.display_name.split(', ');return{n:x.name||p[0],d:p.slice(x.name?1:0).slice(0,5).join(', '),at:[+x.lat,+x.lon]}});show(R,R.length?'':'No match. Try the nearest town, or paste a Google Maps link.')}
+  catch(e){if(me===run)show(local(q,from).slice(0,6),'Search needs internet and did not respond. Paste a Google Maps link instead.')}}
+ function type(){const q=el.value.trim(),me=++run;clearTimeout(timer);const c=coord(q);
+  if(c){show([{n:'Pinned location',d:c.map(v=>v.toFixed(5)).join(', '),at:c}]);return}
+  if(/^https?:/i.test(q)){show([],'This link has no location in it. Open it in a browser, then copy the full address from the address bar.');return}
+  const gps=from&&!$('gps').hidden?[{n:'Use my location',d:'From this phone',gps:1}]:[],A=local(q,from);
+  if(!q){show([...gps,...A.slice(0,from?60:12)]);return}
+  show([...A.slice(0,6),...(q.length>2?[more(q)]:[])]);
+  if(q.length<3)return;
+  timer=setTimeout(async()=>{try{const j=await getJ('https://geocoding-api.open-meteo.com/v1/search?count=20&countryCode=IN&language=en&format=json&name='+encodeURIComponent(q));if(me!==run)return;
+   const mid=[17.4,78.48],B=(j.results||[]).map(x=>({n:plain(x.name),d:plain([x.admin3!==x.name&&x.admin3,x.admin2,x.admin1].filter(Boolean).join(', ')),at:[x.latitude,x.longitude],k:hav(mid,[x.latitude,x.longitude])-Math.log10((x.population||0)+1)*70})).filter(x=>!A.slice(0,6).some(a=>hav(a.at,x.at)<1&&low(a.n).replace(/\s/g,'').includes(low(x.n).replace(/\s/g,'')))).sort((a,b)=>a.k-b.k).slice(0,7);
+   if(on<0)show([...A.slice(0,6),...B,more(q)])}catch(e){}},300)}
+ const mark=i=>{const o=[...box.querySelectorAll('[role=option]')];if(!o.length)return;on=(i+o.length)%o.length;o.forEach((x,k)=>{x.classList.toggle('on',k===on);x.setAttribute('aria-selected',String(k===on))});o[on].scrollIntoView({block:'nearest'});el.setAttribute('aria-activedescendant',o[on].id)};
+ el.addEventListener('focus',()=>{el.select();const k=el.value;el.value='';type();el.value=k;el.select()});
+ el.addEventListener('input',e=>{e.stopPropagation();type()});
+ el.addEventListener('blur',()=>{run++;clearTimeout(timer);close();names()});
+ el.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden)type();else mark(on+(e.key==='ArrowDown'?1:on<0?0:-1))}else if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(on<0?0:on)}else if(e.key==='Escape')el.blur()})}
 const mFare=k=>k<=0?0:[[2,12],[4,18],[6,30],[9,40],[12,50],[15,55],[18,60],[21,66],[24,70],[1e9,75]].find(x=>k<=x[0])[1];
 // from home to a boarding place: auto if close, otherwise nearest metro
-function feeder(h,name,pt,stn,n){const au=val('autoR'),k=hav(h,pt)*1.35,cars=Math.ceil(n/3);
- const auto=(km,to)=>km<1?{c:0,m:km*13,s:`Walk about ${Math.max(100,Math.round(km*10)*100)} m to ${to}.`}:{c:Math.max(30,km*au)*cars,m:km*3+5,s:`Auto to ${to}, about ${Math.round(km)} km, ${inr(Math.max(30,km*au))} per auto.`};
+const lift=(km,to,n)=>{const f=Math.max(30,km*val('autoR'));return km<1?{c:0,m:km*13,s:`Walk about ${Math.max(100,Math.round(km*10)*100)} m to ${to}.`}:{c:f*Math.ceil(n/3),m:km*3+5,s:`Auto to ${to}, about ${km.toFixed(1)} km, ${inr(f)} per auto.`}};
+function feeder(h,name,pt,stn,n,id){const k=rd(h,id,pt);
+ const auto=(km,to)=>lift(km,to,n);
  if(k<5||!stn){const a=auto(k,name);return{c:a.c,m:a.m,steps:[a.s]}}
- const near=Object.entries(metro).map(e=>[e[0],hav(h,e[1])*1.35,e[1]]).sort((a,b)=>a[1]-b[1])[0];
- const mk=hav(near[2],metro[stn])*1.15;
- if(near[0]===stn||mk+3>=k*1.5&&k<9){const a=auto(k,name);return{c:a.c,m:a.m,steps:[a.s]}}
- const a=auto(near[1],near[0]+' metro station'),fr=mFare(mk);
- return{c:a.c+fr*n,m:a.m+mk*1.9+12,steps:[a.s,`Metro from ${near[0]} to ${stn}, ${inr(fr)} each, about ${dur(mk*1.9+8)}. Change trains if the app tells you to. Get down at ${stn} and go to ${name}.`]}}
+ const near=Object.entries(metro).map(e=>[e[0],rd(h,'m:'+e[0],e[1]),e[1]]).sort((a,b)=>a[1]-b[1])[0];
+ const R=near[0]===stn?null:mroute(near[0],stn);
+ if(!R||near[1]+3>=k){const a=auto(k,name);return{c:a.c,m:a.m,steps:[a.s]}}
+ const a=auto(near[1],near[0]+' metro station');
+ return{c:a.c+R.fare*n,m:a.m+R.m,steps:[a.s,...mtext(R),`Walk from ${stn} metro station to ${name}.`]}}
 const next=(list,t)=>list.find(x=>x>=t);
 function options(){
  const key=$('dest').value,d=D[key],km=val('km')||1,rt=km*2,n=Math.max(1,Math.round(val('n'))),w=Math.min(n,Math.round(val('wom'))),pay=n-w;
  const h=far()?null:home(),[hh,mm]=($('t').value||'07:00').split(':'),t0=hh*60+ +mm,p=val('petrol'),O=[];
- const name=key==='other'?($('oname').value.trim()||d.n):d.n,q=key==='other'?name:d.q;
- const pin=pinAt(),org=pin?pin.join(','):$('area').value?$('area').value+', Hyderabad':'Hyderabad';
+ const name=key==='other'?($('oname').value.trim()||d.n):d.n,q=key==='other'?$('oat').value.replace(' ',''):d.q;
+ const pin=pinAt(),org=pin?pin.join(','):$('area').value+', Hyderabad';
  const map=(mode,txt)=>[txt||'Open route in Google Maps',`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(org)}&destination=${encodeURIComponent(q)}&travelmode=${mode}`];
- const drive=km/42*60+10,ride=km/40*60+10,toll=val('toll');
+ const use=info?.city&&!$('man').value,drive=use?info.cityM*1.6:km/36*60,ride=drive*1.05,toll=val('toll'),orr=use&&info.via&&info.fast>info.city*1.05,works='Roadworks continue on NH163 between Uppal and Bibinagar. Check live traffic before you leave.';
  const add=o=>{o.cost=o.rows.reduce((s,r)=>s+r[1],0);O.push(o)};
  const lit=(m)=>rt/Math.max(1,val(m)),fuel=(m,c)=>[`Petrol, ${lit(m).toFixed(1)} litres${c>1?' × '+c:''}`,lit(m)*p*c];
  const b=Math.ceil(n/2),c5=Math.ceil(n/5);
- add({g:'own',n:'Own bike',s:b>1?b+' bikes':'2 people maximum',m:ride,rows:[fuel('bikeM',b)],steps:[`Fill at least ${Math.ceil(lit('bikeM'))} litres for the ${Math.round(rt)} km round trip.`,...(d.at?['Reach Uppal X Roads, then stay on NH163 (Warangal highway) past Ghatkesar and Bibinagar.',key==='sw'?'Turn off near Bhuvanagiri for Manepally Hills.':'Pass Bhuvanagiri and take the Yadagirigutta turn.']:[])],note:'Two-wheelers normally pay no toll on national highways. Parking and food are extra.',l:[map('two-wheeler')]});
- add({g:'own',n:'Own car',s:c5>1?c5+' cars':'Up to 5 people',m:drive,rows:[fuel('carM',c5),['Toll, return',toll*c5]],steps:[d.at?'Take NH163 from Uppal. Keep FASTag loaded for the Gudur toll plaza near Bibinagar.':'Keep FASTag loaded and set your toll in the rates below.','Come back within 24 hours to get the return toll rate.'],l:[map('driving')]});
- add({g:'own',n:'Rented scooter',s:'Activa, 24-hour rental',m:ride+20,rows:[[`Rent${b>1?' × '+b:''}`,val('scoR')*b],fuel('bikeM',b)],steps:['Book online and pick up from a branch such as Madhapur, KPHB, Kondapur or Secunderabad.','Carry your original driving licence and ID. A refundable deposit may apply.',`Ask for the kilometre limit. You will ride about ${Math.round(rt)} km.`],l:[['Check scooters','https://www.royalbrothers.com/hyderabad/bike-rentals/tariff'],map('two-wheeler')]});
- add({g:'own',n:'Self-drive rental car',s:c5>1?c5+' hatchbacks':'Hatchback, 1 day',m:drive+25,rows:[[`Rent${c5>1?' × '+c5:''}`,val('selfR')*c5],fuel('carM',c5),['Toll, return',toll*c5]],steps:['Compare Zoomcar, Zymo and local operators for the same hours.',`Check the kilometre limit (some plans stop at 120 km a day; you need ${Math.round(rt)} km), fuel policy and deposit.`,'Carry your original licence and Aadhaar. Photograph the car before you drive off.'],note:'Expect higher prices on weekends and around Christmas, New Year and Sankranti. Holiday rates can reach 2 to 3 times normal.',l:[['Zymo','https://zymo.app/self-drive-car-rental-in-hyderabad'],['Zoomcar','https://www.zoomcar.com/'],map('driving')]});
+ add({g:'own',n:'Own bike',s:b>1?b+' bikes':'2 people maximum',m:ride,rows:[fuel('bikeM',b)],steps:[`Fill at least ${Math.ceil(lit('bikeM'))} litres for the ${Math.round(rt)} km round trip.`,...(d.at?['Reach Uppal X Roads, then stay on NH163 (Warangal highway) past Ghatkesar and Bibinagar. Do not take the Outer Ring Road: bikes are not allowed.',key==='sw'?'Turn off near Bhuvanagiri for Manepally Hills.':'Pass Bhuvanagiri and take the Yadagirigutta turn.']:[])],note:(d.at?works:'If the route uses the Outer Ring Road, bikes need another road, so check the distance in Google Maps.')+' Two-wheelers normally pay no toll on national highways.',sure:'Calculated from the distance, petrol price and your mileage.',l:[map('two-wheeler')]});
+ add({g:'own',n:'Own car',s:c5>1?c5+' cars':'Up to 5 people',m:drive,rows:[fuel('carM',c5),['Toll, return',toll*c5]],steps:[...(orr?[`This cost is for the city route through Uppal, ${info.city} km. The Outer Ring Road is ${info.fast} km and usually quicker, but costs about ${inr((info.fast-info.city)*2/Math.max(1,val('carM'))*p)} more petrol plus Outer Ring Road toll of ₹2.44 per km used.`]:[]),d.at?'Take NH163 from Uppal. Keep FASTag loaded for the Gudur toll plaza near Bibinagar.':'Toll for this route is not included. Check it in Google Maps, then type the return toll in the rates below.','Come back within 24 hours to get the return toll rate.'],note:d.at?works:'',sure:'Calculated from the distance, petrol price, your mileage and toll.',l:[map('driving')]});
+ add({g:'own',n:'Rented scooter',s:'Activa, 24-hour rental',m:ride+20,rows:[[`Rent${b>1?' × '+b:''}`,val('scoR')*b],fuel('bikeM',b)],steps:['Book online and pick up from a branch such as Madhapur, KPHB, Kondapur or Secunderabad.','Carry your original driving licence and ID. A refundable deposit may apply.',`Ask for the kilometre limit. You will ride about ${Math.round(rt)} km.`],sure:'Rent is a published starting price. Petrol is calculated.',l:[['Check scooters','https://www.royalbrothers.com/hyderabad/bike-rentals/tariff'],map('two-wheeler')]});
+ add({g:'own',n:'Self-drive rental car',s:c5>1?c5+' hatchbacks':'Hatchback, 1 day',m:drive+25,sure:val('qSelf')?'Rent is the quote you entered.':'Rent is a typical price. Enter your quote below for the exact cost.',rows:[[`Rent${c5>1&&!val('qSelf')?' × '+c5:''}`,val('qSelf')||val('selfR')*c5],fuel('carM',c5),['Toll, return',toll*c5]],steps:['Compare Zoomcar, Zymo and local operators for the same hours.',`Check the kilometre limit (some plans stop at 120 km a day; you need ${Math.round(rt)} km), fuel policy and deposit.`,'Carry your original licence and Aadhaar. Photograph the car before you drive off.'],note:'Expect higher prices on weekends and around Christmas, New Year and Sankranti. Holiday rates can reach 2 to 3 times normal.',l:[['Zymo','https://zymo.app/self-drive-car-rental-in-hyderabad'],['Zoomcar','https://www.zoomcar.com/'],map('driving')]});
  const go=val('uberR')*km,xl=d.ux*km,c4=Math.ceil(n/4),c6=Math.ceil(n/6),useX=xl*c6<go*c4,ub=useX?xl*c6:go*c4;
- add({g:'cab',n:useX?'UberXL, both ways':'Uber Go, both ways',s:'Two one-way Intercity trips',m:drive+10,rows:[['Going',ub],['Coming back',ub]],steps:[`Open Uber, choose Intercity, enter your exact pickup and ${esc(name)}.`,'Compare one-way against round trip in the app before you confirm.','Book the return before evening. Fewer cabs wait outside the city.'],note:useX?'':`For comparison, Uber Sedan is about ${inr(km*17.3)} and UberXL about ${inr(xl)} one way. Toll and surge can add to this.`,l:[['Check Uber price',d.uber]]});
+ add({g:'cab',n:useX?'UberXL, both ways':'Uber Go, both ways',s:'Two one-way Intercity trips',m:drive+10,sure:val('qUber')?'This is the quote you entered.':'Estimate from Uber’s advertised price. Enter your quote below for the exact cost.',rows:val('qUber')?[['Your quote, both ways',val('qUber')]]:[['Going',ub],['Coming back',ub]],steps:[`Open Uber, choose Intercity, enter your exact pickup and ${esc(name)}.`,'Compare one-way against round trip in the app before you confirm.','Book the return before evening. Fewer cabs wait outside the city.'],note:useX?'':`For comparison, Uber Sedan is about ${inr(km*17.3)} and UberXL about ${inr(xl)} one way. Toll and surge can add to this.`,l:[['Check Uber price',d.uber]]});
  const ol=(55+val('olaR')*km)*c4;
- add({g:'cab',n:'Ola Mini, both ways',s:'Estimate, no published fare',m:drive+10,rows:[['Going',ol],['Coming back',ol]],steps:[`Open Ola, enter your pickup and ${esc(name)}. If Mini is not offered, choose Outstation.`,`Ask the app for a round trip too. A sedan at ₹13 to ₹16 per km would be about ${inr(55+km*13)} to ${inr(55+km*16)} one way.`],note:'Check Rapido and inDrive for the same trip. Toll and surge can add to this.',l:[['Open Ola','https://www.olacabs.com/']]});
- const rc=Math.max(2000,val('rtR')*rt)*c4;
- add({g:'cab',n:'Round-trip cab with driver',s:'MakeMyTrip, Savaari and similar',m:drive,rows:[[`Cab${c4>1?' × '+c4:''}, same day`,rc]],steps:['Book a same-day round trip with your home as pickup. The driver waits for you.','Ask whether toll, parking and driver allowance are included, and how many kilometres you get.'],note:'Avoid operators that bill a 250 to 300 km minimum for this short trip.',l:[['MakeMyTrip','https://www.makemytrip.com/car-rental/hyderabad-yadagirigutta-cab-services.html'],['Savaari','https://www.savaari.com/hyderabad/hyderabad-to-yadagirigutta-cabs']]});
- if(key==='other'){const fr=val('ofare');if(fr)add({g:'pub',n:'Bus or train',s:'Using the fare you entered',m:km/32*60+40,rows:[[`Tickets, ${n} × 2 trips`,fr*n*2]],steps:['Open the transit route to see where to board and get down.'],l:[map('transit','Open bus and train route')]});return O}
+ add({g:'cab',n:'Ola Mini, both ways',s:val('qOla')?'Your quote':'Estimate, no published fare',m:drive+10,sure:val('qOla')?'This is the quote you entered.':'Estimate only. Enter your quote below for the exact cost.',rows:val('qOla')?[['Your quote, both ways',val('qOla')]]:[['Going',ol],['Coming back',ol]],steps:[`Open Ola, enter your pickup and ${esc(name)}. If Mini is not offered, choose Outstation.`,`Ask the app for a round trip too. A sedan at ₹13 to ₹16 per km would be about ${inr(55+km*13)} to ${inr(55+km*16)} one way.`],note:'Check Rapido and inDrive for the same trip. Toll and surge can add to this.',l:[['Open Ola','https://www.olacabs.com/']]});
+ if(key!=='other'||km>25){const rc=Math.max(2000,val('rtR')*rt)*c4;
+ add({g:'cab',n:'Round-trip cab with driver',s:'MakeMyTrip, Savaari and similar',m:drive,sure:val('qCab')?'This is the quote you entered.':'Estimate from an advertised price. Enter your quote below for the exact cost.',rows:val('qCab')?[['Your quote',val('qCab')]]:[[`Cab${c4>1?' × '+c4:''}, same day`,rc]],steps:['Book a same-day round trip with your home as pickup. The driver waits for you.','Ask whether toll, parking and driver allowance are included, and how many kilometres you get.'],note:'Avoid operators that bill a 250 to 300 km minimum for this short trip.',l:[['MakeMyTrip','https://www.makemytrip.com/car-rental/hyderabad-yadagirigutta-cab-services.html'],['Savaari','https://www.savaari.com/hyderabad/hyderabad-to-yadagirigutta-cabs']]})}
+ if(key==='other'){const name0=esc(name),at=destAt(),out=at&&h&&hav([17.4,78.48],at)>25,known=val('ofare'),cityF=km<=6?15:km<=12?25:km<=18?30:km<=24?35:km<=30?40:45,fr=known||(out?Math.max(20,Math.round((km*1.3+35)/5)*5):cityF);
+  if(h&&at&&!out){const nr=(P,f)=>Object.entries(metro).map(e=>[e[0],f(P,'m:'+e[0],e[1])]).sort((x,y)=>x[1]-y[1])[0],A=nr(h,rd),B=nr(at,rd2),R=A[0]!==B[0]&&mroute(A[0],B[0]);
+   if(R&&A[1]+B[1]<km*1.1&&B[1]<15){const x=lift(A[1],A[0]+' metro station',n),y=lift(B[1],name0,n),open=t0+x.m>=360&&t0+x.m<=1380;
+    add({g:'pub',n:'Metro',s:R.legs.map(g=>g.l+' Line').join(', then '),late:!open,m:x.m+R.m+y.m,rows:[[`Metro, ${n} × ${inr(R.fare)} × 2`,R.fare*n*2],['To and from stations',(x.c+y.c)*2]],sure:'Metro fare follows the published chart, but my distance could put it one step (₹4 to ₹12) off. Auto fares are estimates.',steps:[x.s,...mtext(R),y.s,...(open?[]:['Metro runs from about 6 am to 11 pm. Change your leaving time.'])],note:'Go back the same way in reverse. Last trains leave around 11 pm.',l:[map('transit','See this in Google Maps')]})}}
+  if(!out&&km<=30){const f=Math.max(30,km*val('autoR'))*Math.ceil(n/3);add({g:'cab',n:'Auto, both ways',s:'Up to 3 people in each auto',m:drive*1.1,rows:[['Going',f],['Coming back',f]],sure:'Estimate. Compare with Ola, Uber and Rapido Auto before you pay.',steps:['Book in Rapido, Ola or Uber, or agree the fare before you sit.'],l:[map('driving')]})}
+  const hub=!out?null:at[0]>17.8&&at[1]<79.25?['Jubilee Bus Station (JBS)','JBS Parade Ground']:['MGBS (Imlibun) bus station','MG Bus Station'],F=hub?feeder(h,hub[0],metro[hub[1]],hub[1],n,'m:'+hub[1]):null;
+  add({g:'pub',n:out?'Bus':'City bus',s:known?'Using the fare you entered':out?'Express bus, estimated fare':'Ordinary or Metro Express, estimated fare',m:km/32*60+(F?F.m+15:20),rows:[...(F?[['Home to bus station and back',F.c*2]]:[]),[`Tickets, ${pay} × ${inr(fr)} × 2`,fr*pay*2]],free:w?`${w} free with Telangana ID, within Telangana`:'',sure:known?'':'Estimated from distance. Enter the real fare above for the exact cost.',steps:[...(F?F.steps:[]),F?`Ask at the ${hub[0]} enquiry counter for the bus nearest to ${esc(name)}. This is the usual station for that direction, but some buses start elsewhere.`:'Tap “See stops and times” for the nearest stop, bus number and where to get down.','Check the last return bus before you leave.'],note:(out&&!known?`Rough one-way fares per person: Express ${inr(fr)}, Deluxe ${inr(fr*1.1)}, Super Luxury ${inr(fr*1.27)}, Rajadhani AC ${inr(fr*1.55)}. Women travel free only on the ordinary and Express types. `:'')+'Google Maps shows the bus numbers, stops and times running now.',l:[map('transit','See stops and times'),['TGSRTC website','https://www.tgsrtcbus.in/']]});return O}
  if(!h)return O;
  const free=w?`${w} free with Telangana ID`:'',tick=(f)=>[`Bus, ${pay} × ${inr(f)} × 2`,f*pay*2],rtc=['TGSRTC website','https://www.tgsrtcbus.in/'];
- const near=Object.entries(stops).map(e=>[e[0],hav(h,e[1])]).sort((a,b)=>a[1]-b[1])[0],st=near[1]<4?near[0]:'Uppal X Roads',off={'Uppal X Roads':0,'Medipally':12,'Ghatkesar':28,'Bibinagar':50}[st];
- const F=feeder(h,st+' bus stop',stops[st],st==='Uppal X Roads'?'Uppal':'',n);
+ const near=Object.entries(stops).map(e=>[e[0],rd(h,'s:'+e[0],e[1])]).sort((a,b)=>a[1]-b[1])[0],st=near[1]<5?near[0]:'Uppal X Roads',off={'Uppal X Roads':0,'Medipally':12,'Ghatkesar':28,'Bibinagar':50}[st];
+ const F=feeder(h,st+' bus stop',stops[st],st==='Uppal X Roads'?'Uppal':'',n,'s:'+st);
  if(key==='sw'){
   const ret=(list,arr,to)=>{const r=next(list,arr+90);return r?`Return: board bus 600 at the temple at ${clk(r)} to ${to}. Listed times: ${list.map(clk).join(', ')}.`:`No listed direct bus back to ${to} after that. Take an auto to Bhuvanagiri bus stand and a regular bus.`};
   const direct=(nm,fd,list,o,f,to,back)=>{const bus=next(list.map(x=>x+o),t0+fd.m),arr=(bus||0)+85-o;
-   add({g:'pub',n:nm,s:bus?`Next bus you can catch: ${clk(bus)}`:'No listed bus after you arrive. Leave earlier',late:!bus,m:bus?arr-t0:fd.m+85-o,rows:[['Home to bus stop and back',fd.c*2],tick(f)],free,steps:[...fd.steps,bus?`Board bus 600 (Metro Express, non-AC) marked Swarnagiri at ${clk(bus)}. Ticket ${inr(f)}.`:`Listed buses here: ${list.map(x=>clk(x+o)).join(', ')}.`,`Get down at Swarnagiri Temple, the last stop${bus?', around '+clk(arr):''}. The stop is about a minute’s walk away.`,...(bus?[ret(back,arr,to)]:[])],note:'Sources disagree on return times. Ask the conductor for the last bus as you get down.',l:[map('transit','Open transit route'),rtc]})};
+   add({g:'pub',n:nm,s:bus?`Next bus you can catch: ${clk(bus)}`:'No listed bus after you arrive. Leave earlier',late:!bus,m:bus?arr-t0:fd.m+85-o,rows:[['Home to bus stop and back',fd.c*2],tick(f)],free,sure:'Bus fare is published. Metro follows the fare chart. Auto fare is an estimate.',steps:[...fd.steps,bus?`Board bus 600 (Metro Express, non-AC) marked Swarnagiri at ${clk(bus)}. Ticket ${inr(f)}.`:`Listed buses here: ${list.map(x=>clk(x+o)).join(', ')}.`,`Get down at Swarnagiri Temple, the last stop${bus?', around '+clk(arr):''}. The stop is about a minute’s walk away.`,...(bus?[ret(back,arr,to)]:[])],note:'Sources disagree on return times. Ask the conductor for the last bus as you get down.',l:[map('transit','Open transit route'),rtc]})};
   direct('Direct bus 600 from '+st,F,M('7:30 8:30 10:35 11:35'),off,80,'Uppal',M('8:55 9:55 16:45 17:45'));
-  if(st==='Uppal X Roads')direct('Direct bus 600 from JBS',feeder(h,'Jubilee Bus Station',metro['JBS Parade Ground'],'JBS Parade Ground',n),M('7:00 8:00'),0,100,'JBS',M('12:10 13:10 20:00 21:00'));
+  if(st==='Uppal X Roads')direct('Direct bus 600 from JBS',feeder(h,'Jubilee Bus Station',metro['JBS Parade Ground'],'JBS Parade Ground',n,'m:JBS Parade Ground'),M('7:00 8:00'),0,100,'JBS',M('12:10 13:10 20:00 21:00'));
  }
  const ok=t0+F.m>=300&&t0+F.m<=(key==='sw'?1230:1140),aut=Math.ceil(n/3)*80,f2=key==='sw'?100:120,bm=key==='sw'?80:115;
- add({g:'pub',n:key==='sw'?'Bus to Bhuvanagiri, then auto':'Bus to Yadagirigutta',s:ok?'Runs through the day':'Outside bus hours. Leave earlier',late:!ok,m:F.m+15+bm-off+(key==='sw'?15:0),rows:[['Home to bus stop and back',F.c*2],tick(f2),...(key==='sw'?[['Auto to temple and back',aut*2]]:[])],free,steps:[...F.steps,key==='sw'?'Board any TGSRTC bus towards Bhuvanagiri, Yadagirigutta or Warangal. Ask “Bhongir stop?” before boarding. Buses run about every 15 to 30 minutes.':'Board a TGSRTC bus marked Yadagirigutta. Services also start from JBS. They run roughly 5 am to 7 pm.',key==='sw'?'Get down at Bhuvanagiri (Bhongir) bus stand.':'Get down at Yadagirigutta bus stand, then take the local bus or auto up to the temple.',...(key==='sw'?['Take an auto to the temple, about 5 km. Agree ₹50 to ₹80 first.']:[])],note:key==='sw'?'Bus fare is within a published range of ₹80 to ₹150. This is the backup when you miss bus 600.':'Fare was noted as ₹110 to ₹120 in August 2026.',l:[map('transit','Open transit route'),rtc]});
- const S=feeder(h,'Secunderabad railway station',metro['Secunderabad East'],'Secunderabad East',n),TL=M(key==='sw'?'7:45 8:10 9:35 12:30 15:35 17:00 19:00':'9:35 17:00 19:00'),tr=next(TL,t0+S.m+15),run=key==='sw'?55:75,ta=key==='sw'?aut:Math.ceil(n/3)*120,tf=key==='sw'?30:40;
- add({g:'pub',n:'Train, then auto',s:tr?`Next train you can catch: ${clk(tr)}`:'No listed train after you arrive. Leave earlier',late:!tr,m:tr?tr+run+20-t0:S.m+run+35,rows:[['Home to station and back',S.c*2],[`Train, ${n} × ${inr(tf)} × 2`,tf*n*2],['Auto to temple and back',ta*2]],steps:[...S.steps,`Buy an unreserved ticket at the counter or on the UTS app. ${tr?'Board the '+clk(tr)+' train.':'Listed trains: '+TL.map(clk).join(', ')+'.'}`,key==='sw'?'Get down at Bhongir (BG), about an hour later. Take an auto to the temple, 4 km, ₹50 to ₹80.':'Get down at Yadadri station and take an auto to the temple. The auto fare here is an estimate.',key==='sw'?'Return trains from Bhongir include 3:55 pm, 5:10 pm and 7:10 pm.':'Check the return train before you go. If it does not suit, come back by bus.'],note:'Timings change, so check the train for your date.',l:[['Check trains','https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG'],map('transit','Open transit route')]});
+ add({g:'pub',n:key==='sw'?'Bus to Bhuvanagiri, then auto':'Bus to Yadagirigutta',s:ok?'Runs through the day':'Outside bus hours. Leave earlier',late:!ok,m:F.m+15+bm-off+(key==='sw'?15:0),rows:[['Home to bus stop and back',F.c*2],tick(f2),...(key==='sw'?[['Auto to temple and back',aut*2]]:[])],free,sure:'Bus and auto fares are estimates from published ranges.',steps:[...F.steps,key==='sw'?'Board any TGSRTC bus towards Bhuvanagiri, Yadagirigutta or Warangal. Ask “Bhongir stop?” before boarding. Buses run about every 15 to 30 minutes.':'Board a TGSRTC bus marked Yadagirigutta. Services also start from JBS. They run roughly 5 am to 7 pm.',key==='sw'?'Get down at Bhuvanagiri (Bhongir) bus stand.':'Get down at Yadagirigutta bus stand, then take the local bus or auto up to the temple.',...(key==='sw'?['Take an auto to the temple, about 5 km. Agree ₹50 to ₹80 first.']:[])],note:key==='sw'?'Bus fare is within a published range of ₹80 to ₹150. This is the backup when you miss bus 600.':'Fare was noted as ₹110 to ₹120 in August 2026.',l:[map('transit','Open transit route'),rtc]});
+ const S=feeder(h,'Secunderabad railway station',metro['Secunderabad East'],'Secunderabad East',n,'m:Secunderabad East'),TL=M(key==='sw'?'7:45 8:10 9:35 12:30 15:35 17:00 19:00':'9:35 17:00 19:00'),tr=next(TL,t0+S.m+15),run=key==='sw'?55:75,ta=key==='sw'?aut:Math.ceil(n/3)*120,tf=key==='sw'?30:40;
+ add({g:'pub',n:'Train, then auto',s:tr?`Next train you can catch: ${clk(tr)}`:'No listed train after you arrive. Leave earlier',late:!tr,m:tr?tr+run+20-t0:S.m+run+35,rows:[['Home to station and back',S.c*2],[`Train, ${n} × ${inr(tf)} × 2`,tf*n*2],['Auto to temple and back',ta*2]],sure:'Train fare is from eRail. Auto fares are estimates.',steps:[...S.steps,`Buy an unreserved ticket at the counter or on the UTS app. ${tr?'Board the '+clk(tr)+' train.':'Listed trains: '+TL.map(clk).join(', ')+'.'}`,key==='sw'?'Get down at Bhongir (BG), about an hour later. Take an auto to the temple, 4 km, ₹50 to ₹80.':'Get down at Yadadri station and take an auto to the temple. The auto fare here is an estimate.',key==='sw'?'Return trains from Bhongir include 3:55 pm, 5:10 pm and 7:10 pm.':'Check the return train before you go. If it does not suit, come back by bus.'],note:'Timings change, so check the train for your date.',l:[['Check trains','https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG'],map('transit','Open transit route')]});
  return O}
-let open=null;
-function draw(){
- const other=$('dest').value==='other';$('lName').hidden=$('lFare').hidden=!other;
- const pin=$('pin').value.trim(),n=Math.max(1,Math.round(val('n'))),km=val('km')||1;
- $('status').textContent=pin&&!pinAt()?'I could not read a location there. Paste latitude and longitude, or the full Google Maps link. Short maps.app.goo.gl links do not work.':far()?'That pin is far from Hyderabad, so bus and train steps are hidden. Check the kilometres.':!home()&&!other?'Choose an area or paste a pin to see bus and train steps.':'';
+let open=null,mp=null,lay=null,shown='';
+function drawMap(){const h=home(),d=destAt();if(!window.L||!h||!d)return;$('map').hidden=false;
+ const css=getComputedStyle(document.documentElement);
+ if(!mp){mp=L.map('map',{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(mp);lay=L.layerGroup().addTo(mp)}
+ const id=ll(h)+ll(d)+(info?.line?.length||0)+(info?.via||'');if(id===shown)return;shown=id;lay.clearLayers();
+ const txt=t=>{const e=document.createElement('span');e.textContent=t;return e},pt=(p,c,t)=>L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(txt(t),{permanent:true,direction:'top',offset:[0,-8]}).addTo(lay);
+ const ln=info?.line?.length?info.line:[h,d];
+ if(info?.fline?.length)L.polyline(info.fline,{color:'#7a2f8c',weight:5,opacity:.55}).bindTooltip(txt(`Fastest car route, ${info.fast} km`),{sticky:true}).addTo(lay);
+ const main=L.polyline(ln,{color:'#c4183a',weight:6,dashArray:info?.line?.length?null:'6 10'}).bindTooltip(txt(`${info?info.city+' km':'Road distance not fetched yet'}`),{sticky:true}).addTo(lay);
+ pt(h,'#2b1038',$('from').value||'Start');pt(d,'#c4183a',$('dest').value==='other'?$('oname').value:D[$('dest').value].n);
+ mp.invalidateSize();mp.fitBounds(L.featureGroup(lay.getLayers()).getBounds(),{padding:[34,34]})}
+addEventListener('load',()=>drawMap());
+function draw(){try{drawMap()}catch(e){$('map').hidden=true}
+ const other=$('dest').value==='other';$('lFare').hidden=!other;
+ const n=Math.max(1,Math.round(val('n'))),km=val('km')||1;
+ $('status').textContent=$('man').value?'Using the distance you typed. Tap “Fetch road distance” to replace it.':busy||(info?`Road distance fetched: ${info.city} km one way${info.via?' through Uppal':''}${info.via&&info.fast>info.city*1.05?`, or ${info.fast} km by the fastest car route`:''}.`:'');
  let O=options(),g=$('show').value;if(g!=='all')O=O.filter(o=>o.g===g);
  const k=$('sort').value==='time'?'m':'cost';O.sort((a,b)=>!!a.late-!!b.late||a[k]-b[k]);
  const mx=Math.max(1,...O.map(o=>o[k])),f=O[0];
- if(!f){$('best').textContent='Nothing to compare yet';$('sub').textContent=other?'Enter a bus or train fare above.':'Choose your area above.';$('list').innerHTML='';return}
+ if(!f){$('best').textContent='Nothing to compare yet';$('sub').textContent=other?'Choose another option under Show.':'Type your area above.';$('list').innerHTML='';return}
  if(!O.some(o=>o.n===open))open=open===''?'':f.n;
  $('best').textContent=`${f.n} is the ${k==='m'?'fastest':'cheapest'}: ${k==='m'?dur(f.m)+' one way':inr(f.cost)+' round trip'}`;
- $('sub').textContent=`For ${n} ${n>1?'people':'person'}, about ${Math.round(km*2)} km there and back. Tap any row for steps and costs.`;
- $('list').innerHTML=O.map((o,i)=>`<details class="o${i?'':' first'}" data-n="${esc(o.n)}"${o.n===open?' open':''}><summary><div><h3>${esc(o.n)}</h3><small>${esc(o.s)}</small></div><div class="bar"><i style="width:${Math.max(1,o[k]/mx*100)}%"></i></div><div class="amt"><b>${inr(o.cost)}</b><small>${n>1?inr(o.cost/n)+' each, ':''}${dur(o.m)}</small></div></summary><div class="body"><div><h4>What to do</h4><ol>${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><div class="cost"><h4>Round-trip cost</h4>${o.rows.map(r=>`<div><span>${esc(r[0])}</span><span>${inr(r[1])}</span></div>`).join('')}${o.free?`<div><span>Women’s bus tickets</span><span>${esc(o.free)}</span></div>`:''}<div><span>Total</span><span>${inr(o.cost)}</span></div></div>${o.note?`<p class="note">${o.note}</p>`:''}<div class="lnk">${o.l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div></div></details>`).join('')}
+ $('sub').textContent=`For ${n} ${n>1?'people':'person'}, ${info?'':'about '}${(km*2).toFixed(1).replace('.0','')} km there and back. Tap any row for steps and costs.`;
+ $('list').innerHTML=O.map((o,i)=>`<details class="o${i?'':' first'}" data-n="${esc(o.n)}"${o.n===open?' open':''}><summary><div><h3>${esc(o.n)}</h3><small>${esc(o.s)}</small></div><div class="bar"><i style="width:${Math.max(1,o[k]/mx*100)}%"></i></div><div class="amt"><b>${inr(o.cost)}</b><small>${n>1?inr(o.cost/n)+' each, ':''}${dur(o.m)}</small></div></summary><div class="body"><div><h4>What to do</h4><ol>${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><div class="cost"><h4>Round-trip cost</h4>${o.rows.map(r=>`<div><span>${esc(r[0])}</span><span>${inr(r[1])}</span></div>`).join('')}${o.free?`<div><span>Women’s bus tickets</span><span>${esc(o.free)}</span></div>`:''}<div><span>Total</span><span>${inr(o.cost)}</span></div>${o.sure?`<small>${o.sure}</small>`:''}</div>${o.note?`<p class="note">${o.note}</p>`:''}<div class="lnk">${o.l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div></div></details>`).join('')}
 $('list').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s)return;const d=s.parentNode;open=d.open?'':d.dataset.n});
 const save=()=>{try{localStorage.setItem('tripcompare1',JSON.stringify(get()))}catch(e){}};
 $('f').addEventListener('submit',e=>e.preventDefault());
 addEventListener('input',e=>{const i=e.target.id;if(!ids.includes(i))return;
- if(i==='area')$('pin').value='';
- if(i==='dest'){const d=D[$('dest').value];$('uberR').value=d.ug;$('toll').value=d.toll}
- if(i==='area'||i==='dest'||i==='pin'&&pinAt())autoKm();
+ if(i==='km')$('man').value='1';
  save();draw()});
-$('reset').addEventListener('click',()=>{put(base);open=null;save();draw()});
-const start=d=>{let s={};try{s=JSON.parse(localStorage.getItem('tripcompare1'))||{}}catch(e){}put({...base,...s,...(d&&d.dest?d:{})});draw()};
-if(self===top&&isSecureContext&&navigator.geolocation){$('gps').hidden=false;$('gps').addEventListener('click',()=>{$('status').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(g=>{$('pin').value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);autoKm();save();draw();if(!$('status').textContent)$('status').textContent='Using your location, accurate to about '+Math.round(g.coords.accuracy)+' m.'},()=>{$('status').textContent='Could not get your location. Allow location for this site, or choose your area.'},{enableHighAccuracy:true,timeout:15000})})}
+combo(true);combo(false);
+$('rf').addEventListener('click',()=>road(true));addEventListener('online',()=>{if(!info&&!$('man').value)road()});
+$('reset').addEventListener('click',()=>{put(base);open=null;save();road()});
+const start=d=>{let s={};try{s=JSON.parse(localStorage.getItem('tripcompare1'))||{}}catch(e){}put({...base,...s,...(d&&d.dest?d:{})});draw();road()};
+if(self===top&&isSecureContext&&navigator.geolocation){$('gps').hidden=false;$('gps').addEventListener('click',()=>{$('status').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(g=>{$('pin').value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);$('pname').value='My location';$('area').value='';names();$('man').value='';save();road()},()=>{$('status').textContent='Could not get your location. Allow location for this site, or type your area.'},{enableHighAccuracy:true,timeout:15000})})}
 if(self===top&&'serviceWorker'in navigator&&isSecureContext&&!/claude/.test(location.hostname)&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>get());
 start({});hot?.ready?.(d=>{if(d&&d.dest)start(d)});

@@ -1,5 +1,5 @@
 // Change the version number whenever you edit index.html, so phones fetch the new copy.
-const CACHE = 'trip-compare-v1';
+const CACHE = 'trip-compare-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,8 +12,19 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  const font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  const font = /fonts\.(googleapis|gstatic)\.com$|^cdnjs\.cloudflare\.com$/.test(url.hostname);
   if (e.request.method !== 'GET' || (url.origin !== location.origin && !font)) return;
+  // The page itself: newest version when online, saved copy when offline or slow.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(Promise.race([
+      fetch(e.request).then(res => {
+        if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('./', copy))); }
+        return res;
+      }),
+      new Promise((_, no) => setTimeout(no, 4000))
+    ]).catch(() => caches.match('./').then(hit => hit || fetch(e.request))));
+    return;
+  }
   // Saved copy first, so it opens without a signal.
   e.respondWith(caches.match(e.request, { ignoreSearch: !font }).then(hit => hit || fetch(e.request).then(res => {
     const copy = res.clone();

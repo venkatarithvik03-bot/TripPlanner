@@ -1,6 +1,6 @@
 # TripPlanner
 
-Compares the round-trip cost of bike, bus, train, cabs and rentals from your location. Works offline after the first visit.
+Compares the round-trip cost of bike, bus, train, cabs and rentals from your location, using fetched road distances. Works offline after the first visit.
 
 App: https://venkatarithvik03-bot.github.io/TripPlanner/
 
@@ -18,4 +18,4 @@ Open the app address once with internet.
 ## Update prices
 
 Change them inside the app, or edit the numbers in the `const R=` line of `index.html`.
-After editing a file, raise `trip-compare-v1` to `v2` in `sw.js` so phones pick up the change.
+After editing a file, raise `trip-compare-v2` to `v3` in `sw.js` so phones pick up the change.
