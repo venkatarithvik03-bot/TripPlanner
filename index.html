@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TripPlanner Hyderabad</title>
-<meta name="claude:search" content="A travel cost comparison tool for day trips from Hyderabad to any place, with full bus and train steps for Swarnagiri and Yadagirigutta temples. Type a place, choose from the suggestions, set people and leaving time, and it ranks own bike, bus, train, Uber, Ola, round-trip cab and self-drive by round-trip cost, with boarding steps. Map beside a list of options in teal and coral, with coloured metro steps. Also known as a trip planner, route or fare calculator.">
+<meta name="claude:search" content="A travel cost comparison tool for day trips from Hyderabad to any place, with full bus and train steps for Swarnagiri and Yadagirigutta temples. Type a place, choose from the suggestions, set people and leaving time, and it ranks own bike, bus, train, Uber, Ola, round-trip cab and self-drive by round-trip cost, with boarding steps. It also plans the budget, return time, weather, several stops, petrol pumps on the way and spending, in English or Telugu. Map beside a list of options in teal and coral, with coloured metro steps. Also known as a trip planner, route or fare calculator.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-192.png"><meta name="theme-color" content="#00616b">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Mukta:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Mukta:wght@400;500;700&family=Noto+Sans+Telugu:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1d20);--ink:light-dark(#0c2a2e,#eaf7f5);--band:light-dark(#00616b,#073b42);--on:#fff;--soft:light-dark(#e6f5f2,#15343a);--line:light-dark(#c9dedb,#2b5057);--mute:light-dark(#48666a,#a9c6c6);--hot:light-dark(#cf3417,#ff9079);--bar:light-dark(#00616b,#6fd6c8);--red:#d4213d;--blue:#1769d6;--green:#13843f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}*{min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:Outfit,Mukta,sans-serif;line-height:1.08;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Outfit,"Noto Sans Telugu",Mukta,"Noto Sans Telugu",sans-serif;line-height:1.08;margin:0}
 .in{padding-inline:16px}
 input,select,button{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:12px}
 input,select{width:100%;background:var(--bg);border:1.5px solid var(--line);padding:8px 12px}
@@ -28,6 +28,7 @@ h1{font-size:26px}.top p{margin:2px 0 0;font-size:15px;line-height:1.3}
 .cb{position:relative}.cb::before{content:"";position:absolute;left:-29px;bottom:13px;width:18px;height:18px;border-radius:50%;border:4px solid var(--bar);background:var(--bg)}.cb+.cb::before{border-color:var(--hot);background:var(--hot)}
 label{display:block;font-weight:700;font-size:15px}label input,label select{font-weight:400;margin-top:4px}
 .dd{position:absolute;z-index:1200;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;max-height:340px;overflow-y:auto;box-shadow:0 12px 30px #0004}.dd div{padding:10px 14px;cursor:pointer;line-height:1.3}.dd div+div{border-top:1px solid var(--line)}.dd small{display:block;font-size:14px;color:var(--mute)}.dd .on,.dd div:hover{background:var(--soft)}
+#lang{margin-left:auto;flex:none;background:#fff;color:#00616b;border:0;padding:6px 14px;font-weight:700;cursor:pointer}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.act button{background:transparent;color:var(--on);border:1.5px solid #ffffff90;padding:6px 14px;font-weight:700;cursor:pointer}
 #status{margin:10px 0 0;font-size:15px}
 .trip{border-bottom:1.5px solid var(--line)}.trip>summary{padding:12px 16px;min-height:48px;cursor:pointer;font-weight:700}
@@ -39,17 +40,33 @@ label{display:block;font-weight:700;font-size:15px}label input,label select{font
 </style>
 <div class="app">
 <header><form id="f" class="in">
-<div class="top"><svg viewBox="10 -2 80 100" aria-hidden="true"><path d="M50 96C30 72 14 58 14 37a36 36 0 0 1 72 0c0 21-16 35-36 59z" fill="#ff5a3c"/><path d="M50 96C70 72 86 58 86 37A36 36 0 0 0 50 1z" fill="#e2401f"/><path d="M31 29h38M50 29v31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#00616b" stroke="#fff" stroke-width="4"><circle cx="31" cy="29" r="6"/><circle cx="69" cy="29" r="6"/><circle cx="50" cy="60" r="6"/></g></svg><div><h1>TripPlanner</h1><p>Every way to get there and back, cheapest first</p></div></div>
+<div class="top"><svg viewBox="10 -2 80 100" aria-hidden="true"><path d="M50 96C30 72 14 58 14 37a36 36 0 0 1 72 0c0 21-16 35-36 59z" fill="#ff5a3c"/><path d="M50 96C70 72 86 58 86 37A36 36 0 0 0 50 1z" fill="#e2401f"/><path d="M31 29h38M50 29v31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#00616b" stroke="#fff" stroke-width="4"><circle cx="31" cy="29" r="6"/><circle cx="69" cy="29" r="6"/><circle cx="50" cy="60" r="6"/></g></svg><div><h1>TripPlanner</h1><p>Every way to get there and back, cheapest first</p></div><button id="lang" type="button">తెలుగు</button></div>
 <div class="go">
 <div class="cb"><label for="from">From</label><input id="from" role="combobox" aria-expanded="false" aria-controls="fromL" aria-autocomplete="list" autocomplete="off" placeholder="Area, address or map pin"><div class="dd" id="fromL" role="listbox" aria-label="Start suggestions" hidden></div></div>
 <div class="cb"><label for="to">To</label><input id="to" role="combobox" aria-expanded="false" aria-controls="toL" aria-autocomplete="list" autocomplete="off" placeholder="Type any place"><div class="dd" id="toL" role="listbox" aria-label="Destination suggestions" hidden></div></div>
 </div>
 <div class="act"><button id="gps" type="button" hidden>Use my location</button><button id="rf" type="button">Fetch road distance</button></div>
-<p id="status" role="status"></p><input type="hidden" id="man"><input type="hidden" id="dest"><input type="hidden" id="oname"><input type="hidden" id="oat"><input type="hidden" id="area"><input type="hidden" id="pin"><input type="hidden" id="pname"><input type="hidden" id="show">
+<div id="quick" class="act" hidden></div><p id="status" role="status"></p><input type="hidden" id="man"><input type="hidden" id="dest"><input type="hidden" id="oname"><input type="hidden" id="oat"><input type="hidden" id="area"><input type="hidden" id="pin"><input type="hidden" id="pname"><input type="hidden" id="show">
 </form></header>
 <div id="tapb" hidden><span id="tapt"></span><button id="tapx" type="button">Cancel</button></div>
 <div id="map" role="region" aria-label="Map of the route" hidden></div>
-<details class="trip"><summary id="tsum">Trip details</summary><div class="f2">
+<style>
+#nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-bottom:1.5px solid var(--line);z-index:1100}#nav button{background:none;border:0;border-radius:0;padding:8px 2px 7px;font-size:14px;font-weight:700;line-height:1.2;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:2px;border-block:3px solid transparent}#nav svg{width:24px}#nav [aria-current=page]{color:var(--bar);border-bottom-color:var(--bar)}
+@media(max-width:899px){#nav{position:fixed;left:0;right:0;bottom:0;border-top:1.5px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}#nav [aria-current=page]{border-bottom-color:transparent;border-top-color:var(--bar)}.app{padding-bottom:76px}#tapb,#toast{bottom:84px!important}.nomap #map{display:none}}
+@media(min-width:900px){#nav{position:sticky;top:0}#map{grid-row:1/span 12!important}}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;margin-bottom:14px}.card h2{font-size:21px;margin-bottom:10px}.card>p{margin:8px 0}.card .f2{padding:0}.pane{padding-block:16px 24px;scroll-margin-top:0}.pane .cb::before{content:none}#scost .cost div:last-of-type{font-weight:400}
+.btn{background:var(--bar);color:var(--bg);border:0;padding:8px 18px;font-weight:700;cursor:pointer}.btn.alt{background:var(--soft);color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.warn{background:light-dark(#ffe8e1,#4a1f16);border-radius:10px;padding:10px 12px;font-weight:700}.big{font:700 20px/1.25 Outfit,"Noto Sans Telugu",sans-serif}
+.wx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line)}.wx b{grid-column:1/-1}
+.it{list-style:none;margin:10px 0 0;padding:0}.it li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.it li>div,.it li>a,.it li>b:first-child{flex:1 1 9em}.it small{display:block;color:var(--mute);font-size:14px;flex-basis:100%}
+.mv{display:flex;gap:6px}.mv button,#nk button,#plabs button{background:var(--soft);border:0;min-width:44px;padding:4px 12px;font-weight:700;cursor:pointer}.mv button:disabled{opacity:.35}
+#nk [aria-pressed=true]{background:var(--bar);color:var(--bg)}#nlist{max-height:420px;overflow-y:auto}
+.meter{height:12px;border-radius:6px;background:var(--soft);margin:10px 0}.meter i{display:block;height:100%;border-radius:6px;background:var(--bar)}.meter.over i{background:var(--hot)}
+.lnk button{background:var(--soft);color:var(--ink);border:0;padding:10px 16px;font-weight:700;cursor:pointer}
+#toast{position:fixed;z-index:1400;left:12px;right:12px;bottom:18px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:18px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:21px}textarea{width:100%;height:42vh;margin-top:12px;font:16px/1.45 Mukta,"Noto Sans Telugu",sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}#shwa{background:#0b7a45;color:#fff;text-decoration:none;padding:10px 18px;border-radius:12px}
+</style>
+<nav id="nav" aria-label="Pages"><button type="button" data-v="routes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-4h6"/></svg>Routes</button><button type="button" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M8 15h5"/></svg>Plan</button><button type="button" data-v="stops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5-6-7-8-7-12a7 7 0 0 1 14 0c0 4-2 6-7 12z"/><path d="M12 6v6M9 9h6"/></svg>Stops</button><button type="button" data-v="spend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/></svg>Spending</button><button type="button" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Saved</button></nav><div id="v-routes"><details class="trip"><summary id="tsum">Trip details</summary><div class="f2">
 <label>People<input id="n" type="number" min="1" max="12"></label>
 <label>Leave home at<input id="t" type="time"></label>
 <label>Women using free bus<input id="wom" type="number" min="0" max="12"></label>
@@ -67,7 +84,7 @@ details.o{border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;o
 .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--bar);display:grid;place-items:center}.ic svg{width:28px}.first .ic{background:var(--hot);color:var(--bg)}
 .o h3{font-size:18px}.o small{font-size:14px;color:var(--mute);display:block;line-height:1.35}
 .bar{grid-column:1/-1;height:6px;background:var(--soft);border-radius:4px}.bar i{display:block;height:100%;background:var(--bar);border-radius:4px}.first .bar i{background:var(--hot)}
-.amt{text-align:right}.amt b{font:700 22px/1.1 Outfit,Mukta,sans-serif;display:block}
+.amt{text-align:right}.amt b{font:700 22px/1.1 Outfit,Mukta,"Noto Sans Telugu",sans-serif;display:block}
 .body{border-top:1.5px solid var(--line);padding:16px 14px;display:grid;gap:18px}
 .body h4{margin:0 0 8px;font-size:17px}.st{list-style:none;margin:0;padding:0}.st>li{position:relative;padding:0 0 12px 26px}.st>li::before{content:"";position:absolute;left:4px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--bar)}.st>li:not(:last-child)::after{content:"";position:absolute;left:8px;top:20px;bottom:-4px;border-left:2px dotted var(--mute)}
 .st>li.m{padding-left:0}.st>li.m::before,.st>li.m::after{content:none}
@@ -82,7 +99,7 @@ details.o{border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;o
 </style>
 <main class="in"><div id="chips" role="group" aria-label="Show"></div><h2 id="best"></h2><p id="sub"></p><div id="list"></div></main>
 <style>
-.fold{border-top:1.5px solid var(--line)}.fold>summary{padding:14px 16px;font:700 18px Outfit,Mukta,sans-serif;cursor:pointer}.fold p{margin:0 0 14px}.fold .in{padding-bottom:22px}
+.fold{border-top:1.5px solid var(--line)}.fold>summary{padding:14px 16px;font:700 18px Outfit,Mukta,"Noto Sans Telugu",sans-serif;cursor:pointer}.fold p{margin:0 0 14px}.fold .in{padding-bottom:22px}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 #reset{margin-top:16px;background:var(--bar);color:var(--bg);border:0;padding:8px 18px;font-weight:700;cursor:pointer}
 .src ul{padding-left:1.2em;margin:0}.src li{margin-bottom:8px}
@@ -100,9 +117,33 @@ details.o{border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;o
 <li><b>Bus fares for other places</b> are estimates fitted to known 2026 fares near Hyderabad, with the gaps between bus types taken from <a href="https://github.com/Aditi-Maddela/prayaana-vaani">TGSRTC’s per-km rates</a>. City bus fares start at <a href="https://telanganatoday.com/rtc-bus-fares-hiked-in-hyderabad-commuters-to-pay-more">₹15 since October 2025</a>.</li>
 <li><b>Trains:</b> <a href="https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG">eRail</a>. <b>Metro:</b> <a href="https://hyderabadmail.com/hyderabad-metro/">₹12 to ₹75 fare chart</a>. <b>Free bus for women:</b> <a href="https://prakshalana.in/en/ts-mahalakshmi-free-bus-gas-en/">Mahalakshmi scheme</a>, Telangana residents with ID.</li>
 <li><b>Road distance</b> is fetched for your start point from OSRM, run by FOSSGIS, on map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Your start and destination are sent to that service. Map pictures come from OpenStreetMap. Place suggestions come from <a href="https://open-meteo.com/">Open-Meteo</a> and GeoNames and from Wikipedia, and “Search all places” from OpenStreetMap, so what you type there is sent to them. Fetched routes are saved for offline use.</li>
+<li><b>Weather:</b> <a href="https://open-meteo.com/">Open-Meteo</a>, or <a href="https://api.met.no/">MET Norway</a> as a backup. <b>Petrol pumps, food, toilets and hospitals</b> come from OpenStreetMap, which misses many places in villages.</li>
 <li><b>Travel times</b> add about 60% to the empty-road time and are not live traffic. <b>Auto fares</b> are estimates.</li>
 <li><b>Outer Ring Road</b> <a href="https://orrhyderabad.in/faq/">does not allow two-wheelers</a>. Car toll there was last published at <a href="https://thebusinesstoll.com/ghatkesar-orr-toll-plaza-hyderabad/">₹2.44 per km</a>.</li>
 </ul></div></details></div>
+<section id="v-plan" class="in pane" hidden>
+<div class="card"><h2>Your trip</h2><div class="f2"><label class="w2">Travel by<select id="pick"></select></label><label>Travel date<input id="day" type="date"></label><label>Hours to stay<input id="stay" type="number" min="0" max="240" step="0.5"></label></div><div class="row"><button class="btn" id="planshare" type="button">Share on WhatsApp</button><button class="btn alt" id="tsave" type="button">Save this trip</button></div></div>
+<div class="card"><h2>Weather</h2><div id="wxout"></div><p id="wxtip" class="warn" hidden></p></div>
+<div class="card"><h2>Return trip</h2><div id="ret"></div></div>
+<div class="card"><h2>Trip budget</h2><div class="f2"><label>Food, each person (₹)<input id="bFood" type="number" min="0"></label><label>Tickets, each person (₹)<input id="bTix" type="number" min="0"></label><label>Parking (₹)<input id="bPark" type="number" min="0"></label><label>Shopping and other (₹)<input id="bOther" type="number" min="0"></label><label>Hotel, per night (₹)<input id="bHotel" type="number" min="0"></label><label>Nights<input id="bNight" type="number" min="0" max="60"></label></div><div class="cost" id="bsum" style="margin-top:14px"></div><p class="big" id="beach"></p></div>
+</section>
+<section id="v-stops" class="in pane" hidden>
+<div class="card"><h2>Trip with several stops</h2><p>Your trip starts and ends at the From place. Add more places to visit after the first one.</p><div class="cb" style="margin-left:0"><label for="stop">Add a stop</label><input id="stop" role="combobox" aria-expanded="false" aria-controls="stopL" aria-autocomplete="list" autocomplete="off" placeholder="Type any place"><div class="dd" id="stopL" role="listbox" aria-label="Stop suggestions" hidden></div></div><ol class="it" id="slist"></ol><div class="row"><button class="btn" id="sbest" type="button">Find the shortest order</button><button class="btn alt" id="sclear" type="button">Remove all stops</button></div><p id="smsg" role="status"></p><div id="scost"></div></div>
+<div class="card"><h2>On the way</h2><div class="row" id="nk"><button type="button" data-k="fuel">Petrol pumps</button><button type="button" data-k="food">Food</button><button type="button" data-k="toilets">Toilets</button><button type="button" data-k="hospital">Hospitals</button></div><p id="nmsg" role="status">Choose what to look for along your route.</p><ul class="it" id="nlist"></ul><div class="lnk"><a id="ngm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/petrol+pump">Search in Google Maps</a></div></div>
+</section>
+<section id="v-spend" class="in pane" hidden>
+<div class="card"><h2>What you spent</h2><label>Trip<select id="etrip"></select></label><div class="cost" id="esum" style="margin-top:12px"></div><div class="meter" id="emeter"><i></i></div></div>
+<div class="card"><form id="ef"><div class="f2"><label>Amount (₹)<input id="eamt" type="number" min="0" step="any" inputmode="decimal"></label><label>Type<select id="ecat"></select></label><label>Note<input id="enote" maxlength="80" placeholder="Optional"></label><label>Date<input id="edate" type="date"></label></div><div class="row"><button class="btn" id="esave">Add expense</button><button class="btn alt" id="ecan" type="button" hidden>Cancel</button></div></form><ul class="it" id="elist"></ul><div class="row"><button class="btn alt" id="ecsv" type="button">Download for Excel</button></div></div>
+</section>
+<section id="v-saved" class="in pane" hidden>
+<div class="card"><h2>Saved places</h2><form id="pf"><div class="f2"><label>Place to save<select id="pwhich"></select></label><label>Name it<input id="plabel" maxlength="30" placeholder="Home"></label></div><div class="row" id="plabs"><button type="button" data-l="Home">Home</button><button type="button" data-l="Work">Work</button><button type="button" data-l="Village">Village</button></div><div class="row"><button class="btn">Save place</button></div></form><ul class="it" id="plist"></ul></div>
+<div class="card"><h2>Saved trips</h2><p>Use Save this trip on the Plan page to keep one here.</p><ul class="it" id="tlist"></ul></div>
+<p>Saved places, trips and spending stay only on this phone. Clearing browser data deletes them.</p>
+</section>
+</div>
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+<dialog id="sheet" aria-labelledby="shh"><h2 id="shh">Share this trip</h2><textarea id="shtext" aria-label="Message"></textarea><p>You can change the message before you send it.</p><div class="row"><a id="shwa" target="_blank" rel="noopener" href="https://wa.me/">WhatsApp</a><button class="btn" id="shcopy" type="button">Copy</button><button class="btn alt" id="shmore" type="button">Other apps</button><button class="btn alt" id="shx" type="button">Close</button></div></dialog>
+<script src="te.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -143,10 +184,10 @@ const D={
  other:{n:'your destination',ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/intercity/',toll:0}};
 const R=[['petrol','Petrol (₹/litre)',116.15],['bikeM','Bike mileage (km/litre)',45],['carM','Car mileage (km/litre)',15],['toll','Car toll, return (₹)',190],['selfR','Self-drive car (₹/day)',1500],['scoR','Rented scooter (₹/day)',600],['uberR','Uber Go (₹/km)',14.9],['olaR','Ola Mini (₹/km)',11],['rtR','Round-trip cab (₹/km)',20.5],['autoR','Auto (₹/km)',15],['qUber','Uber quote, round trip (₹)',''],['qOla','Ola quote, round trip (₹)',''],['qCab','Round-trip cab quote (₹)',''],['qSelf','Self-drive rent quote (₹)','']];
 $('rates').innerHTML=R.map(r=>`<label>${r[1]}<input id="${r[0]}" type="number" min="0" step="any"></label>`).join('');
-const ids=['dest','area','oname','oat','ofare','pin','pname','man','km','n','wom','t','show','sort',...R.map(r=>r[0])];
-const base={dest:'sw',area:'Miyapur',oname:'',oat:'',ofare:'',pin:'',pname:'',man:'',km:62,n:2,wom:0,t:'07:00',show:'all',sort:'cost'};R.forEach(r=>base[r[0]]=r[2]);
+const ids=['dest','area','oname','oat','ofare','pin','pname','man','km','n','wom','t','show','sort','day','stay','bFood','bTix','bPark','bOther','bHotel','bNight',...R.map(r=>r[0])];
+const base={dest:'sw',area:'Miyapur',oname:'',oat:'',ofare:'',pin:'',pname:'',man:'',km:62,n:2,wom:0,t:'07:00',show:'all',sort:'cost',day:'',stay:3,bFood:'',bTix:'',bPark:'',bOther:'',bHotel:'',bNight:''};R.forEach(r=>base[r[0]]=r[2]);
 const get=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
-const put=s=>{ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(!D[$('dest').value]||$('dest').value==='other'&&!$('oat').value)$('dest').value='sw';names()};
+const put=s=>{ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(!D[$('dest').value]||$('dest').value==='other'&&!$('oat').value)$('dest').value='sw';if(!$('day').value||$('day').value<today())$('day').value=today();names()};
 const names=()=>{const d=$('dest').value;$('to').value=d==='other'?$('oname').value:D[d].n;$('from').value=$('pin').value?$('pname').value||'Pinned location':$('area').value};
 const val=i=>Math.max(0,parseFloat($(i).value)||0);
 const pinAt=()=>{const s=$('pin').value;const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*(?:,|%2C)\s*\+?(-?\d{1,3}\.\d+)/i);return m?[+m[1],+m[2]]:null};
@@ -161,7 +202,7 @@ function autoKm(){const h=home(),d=destAt();if(!h||!d||$('man').value)return;
  if(info?.city){$('km').value=info.city;return}
  const up=D[$('dest').value].up,a=up?hav(h,UP)*1.2+up:1e9,b=hav(h,d)*1.25;$('km').value=Math.max(1,Math.round(Math.min(a,b)))}
 const OS='https://router.project-osrm.org/',wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function getJ(u){const c=new AbortController(),x=setTimeout(()=>c.abort(),15000);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(x)}}
+async function getJ(u,ms=15000){const c=new AbortController(),x=setTimeout(()=>c.abort(),ms);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(x)}}
 const cache=()=>{try{return JSON.parse(localStorage.getItem('triproads2'))||{}}catch(e){return{}}};
 // Fetches the driving routes and the distance to every bus stop and metro station. One request a second, as the service asks.
 async function road(force){
@@ -187,9 +228,9 @@ const POP=[['Nagarjuna Sagar Dam','Nalgonda',16.57556,79.31167],['Srisailam Mall
 const TOP=[{n:D.sw.n,d:'Bhuvanagiri. Full bus and train steps',at:D.sw.at},{n:D.ya.n,d:'Yadadri. Full bus and train steps',at:D.ya.at}];
 const plain=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,''),low=t=>plain(t).toLowerCase();
 const coord=t=>{const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d{2,})\s*(?:,|%2C)\s*\+?(-?\d{1,3}\.\d{2,})/i);return m?[+m[1],+m[2]]:null};
-function local(q,from){const w=low(q).split(/\s+/).filter(Boolean),A=from?[...Object.keys(areas).sort().map(a=>({n:a,d:'Hyderabad',area:a,at:areas[a]})),...(w.length?POP:[])]:[...TOP,...POP,...(w.length?Object.keys(areas).map(a=>({n:a,d:'Hyderabad',at:areas[a]})):[])];
+function local(q,from){from=from===true;const w=low(q).split(/\s+/).filter(Boolean),A=from?[...Object.keys(areas).sort().map(a=>({n:a,d:'Hyderabad',area:a,at:areas[a]})),...(w.length?POP:[])]:[...TOP,...POP,...(w.length?Object.keys(areas).map(a=>({n:a,d:'Hyderabad',at:areas[a]})):[])];
  return A.filter(x=>{const t=low(x.n+' '+x.d);return w.every(k=>t.includes(k))}).sort((a,b)=>w.length?low(b.n).startsWith(w[0])-low(a.n).startsWith(w[0]):0)}
-function choose(from,x){$('man').value='';
+function choose(from,x){if(from==='stop'){addStop(x);return}near=null;$('man').value='';
  if(from){$('area').value=x.area||'';$('pin').value=x.area?'':x.at.map(v=>v.toFixed(6)).join(', ');$('pname').value=x.area?'':x.n}
  else{const k=['sw','ya'].find(k=>hav(D[k].at,x.at)<.6&&(x.n===D[k].n||/temple|swamy|devasthanam|swarnagiri/i.test(x.n)))||'other';$('dest').value=k;$('oname').value=k==='other'?x.n:'';$('oat').value=k==='other'?x.at.map(v=>v.toFixed(6)).join(', '):'';$('ofare').value='';$('uberR').value=D[k].ug;$('toll').value=D[k].toll}
  ['qUber','qOla','qCab','qSelf'].forEach(q=>$(q).value='');names();save();road()}
@@ -210,7 +251,7 @@ async function live(q){const T=low(q).replace(/[,.]/g,' ').split(/\s+/).filter(x
   x.k=k+Math.min(500,hav(mid,x.at)*.35)-Math.log10(x.pop+1)*60;
   const dup=seen.find(y=>hav(y.at,x.at)<3&&(bare(y.n).slice(0,5)===nm.slice(0,5)));if(dup){if(x.k<dup.k)Object.assign(dup,x)}else seen.push(x)});
  return seen.filter(x=>x.k<1000).sort((a,b)=>a.k-b.k)}
-function combo(from){const el=$(from?'from':'to'),box=$(from?'fromL':'toL');let L=[],on=-1,run=0,timer;
+function combo(from){const el=$(from==='stop'?'stop':from?'from':'to'),box=$(from==='stop'?'stopL':from?'fromL':'toL');let L=[],on=-1,run=0,timer;
  const close=()=>{box.hidden=true;el.setAttribute('aria-expanded','false');el.removeAttribute('aria-activedescendant');on=-1};
  const show=(items,note)=>{L=items;on=-1;box.textContent='';
   items.forEach((x,i)=>{const o=document.createElement('div');o.setAttribute('role','option');o.id=box.id+i;o.append(x.n);if(x.d){const m=document.createElement('small');m.textContent=x.d;o.append(m)}o.addEventListener('pointerdown',e=>e.preventDefault());o.addEventListener('click',()=>pick(i));box.append(o)});
@@ -228,8 +269,8 @@ function combo(from){const el=$(from?'from':'to'),box=$(from?'fromL':'toL');let 
  function type(){const q=el.value.trim(),me=++run;clearTimeout(timer);const c=coord(q);
   if(c){show([{n:'Pinned location',d:c.map(v=>v.toFixed(5)).join(', '),at:c}]);return}
   if(/^https?:/i.test(q)){show([],'This link has no location in it. Open it in a browser, then copy the full address from the address bar.');return}
-  const gps=from&&!$('gps').hidden?[{n:'Use my location',d:'From this phone',gps:1}]:[],A=local(q,from);
-  if(!q){show([...gps,onMap,...A.slice(0,from?60:12)]);return}
+  const gps=from===true&&!$('gps').hidden?[{n:'Use my location',d:'From this phone',gps:1}]:[],A=[...(sv.places||[]).filter(p=>low(p.label+' '+p.n).includes(low(q))).map(p=>({n:p.label,d:p.n+' · Saved',at:p.at,area:from===true?p.area:''})),...local(q,from)];
+  if(!q){show([...gps,onMap,...A.slice(0,from===true?60:12)]);return}
   show([...A.slice(0,6),...(q.length>2?[more(q)]:[])]);
   if(q.length<3)return;
   if(/^\d+$/.test(q))return;
@@ -238,7 +279,7 @@ function combo(from){const el=$(from?'from':'to'),box=$(from?'fromL':'toL');let 
  const mark=i=>{const o=[...box.querySelectorAll('[role=option]')];if(!o.length)return;on=(i+o.length)%o.length;o.forEach((x,k)=>{x.classList.toggle('on',k===on);x.setAttribute('aria-selected',String(k===on))});o[on].scrollIntoView({block:'nearest'});el.setAttribute('aria-activedescendant',o[on].id)};
  el.addEventListener('focus',()=>{el.select();const k=el.value;el.value='';type();el.value=k;el.select()});
  el.addEventListener('input',e=>{e.stopPropagation();type()});
- el.addEventListener('blur',()=>{run++;clearTimeout(timer);close();names()});
+ el.addEventListener('blur',()=>{run++;clearTimeout(timer);close();if(from==='stop')el.value='';else names()});
  el.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden)type();else mark(on+(e.key==='ArrowDown'?1:on<0?0:-1))}else if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&L.length)pick(on<0?0:on)}else if(e.key==='Escape')el.blur()})}
 const mFare=k=>k<=0?0:[[2,12],[4,18],[6,30],[9,40],[12,50],[15,55],[18,60],[21,66],[24,70],[1e9,75]].find(x=>k<=x[0])[1];
 // from home to a boarding place: auto if close, otherwise nearest metro
@@ -264,8 +305,8 @@ function options(){
  const days=Math.max(1,Math.ceil(drive*2/600)),dt=days>1?` × ${days} days`:'',b=Math.ceil(n/2),c5=Math.ceil(n/5);
  add({g:'own',n:'Own bike',s:b>1?b+' bikes':'2 people maximum',m:ride,rows:[fuel('bikeM',b)],steps:[`Fill at least ${Math.ceil(lit('bikeM'))} litre${lit('bikeM')>1?'s':''} for the ${Math.round(rt)} km round trip.`,...(d.at&&!far()?['Reach Uppal X Roads, then stay on NH163 (Warangal highway) past Ghatkesar and Bibinagar. Do not take the Outer Ring Road: bikes are not allowed.',key==='sw'?'Turn off near Bhuvanagiri for Manepally Hills.':'Pass Bhuvanagiri and take the Yadagirigutta turn.']:[])],note:(d.at?works:'If the route uses the Outer Ring Road, bikes need another road, so check the distance in Google Maps.')+' Two-wheelers normally pay no toll on national highways.',sure:'Calculated from the distance, petrol price and your mileage.',l:[map('two-wheeler')]});
  add({g:'own',n:'Own car',s:c5>1?c5+' cars':'Up to 5 people',m:drive,rows:[fuel('carM',c5),['Toll, return',toll*c5]],steps:[...(orr?[`This cost is for the city route through Uppal, ${info.city} km. The Outer Ring Road is ${info.fast} km and usually quicker, but costs about ${inr((info.fast-info.city)*2/Math.max(1,val('carM'))*p)} more petrol plus Outer Ring Road toll of ₹2.44 per km used.`]:[]),d.at?'Take NH163 from Uppal. Keep FASTag loaded for the Gudur toll plaza near Bibinagar.':'Toll for this route is not included. Check it in Google Maps, then type the return toll under Change the rates.','Come back within 24 hours to get the return toll rate.'],note:d.at?works:'',sure:'Calculated from the distance, petrol price, your mileage and toll.',l:[map('driving')]});
- add({g:'own',n:'Rented scooter',s:days>1?`Activa, ${days} days`:'Activa, 24-hour rental',m:ride+20,rows:[[`Rent${b>1?' × '+b:''}${dt}`,val('scoR')*b*days],fuel('bikeM',b)],steps:['Book online and pick up from a branch such as Madhapur, KPHB, Kondapur or Secunderabad.','Carry your original driving licence and ID. A refundable deposit may apply.',`Ask for the kilometre limit. You will ride about ${Math.round(rt)} km.`],sure:'Rent is a published starting price. Petrol is calculated.',l:[['Check scooters','https://www.royalbrothers.com/hyderabad/bike-rentals/tariff'],map('two-wheeler')]});
- add({g:'own',n:'Self-drive rental car',s:c5>1?c5+' hatchbacks':`Hatchback, ${days} day${days>1?'s':''}`,m:drive+25,sure:val('qSelf')?'Rent is the quote you entered.':'Rent is a typical price. Enter your quote below for the exact cost.',rows:[[`Rent${c5>1&&!val('qSelf')?' × '+c5:''}${val('qSelf')?'':dt}`,val('qSelf')||val('selfR')*c5*days],fuel('carM',c5),['Toll, return',toll*c5]],steps:['Compare Zoomcar, Zymo and local operators for the same hours.',`Check the kilometre limit (some plans stop at 120 km a day; you need ${Math.round(rt)} km), fuel policy and deposit.`,'Carry your original licence and Aadhaar. Photograph the car before you drive off.'],note:'Expect higher prices on weekends and around Christmas, New Year and Sankranti. Holiday rates can reach 2 to 3 times normal.',l:[['Zymo','https://zymo.app/self-drive-car-rental-in-hyderabad'],['Zoomcar','https://www.zoomcar.com/'],map('driving')]});
+ add({g:'own',rent:val('scoR')*b,days,n:'Rented scooter',s:days>1?`Activa, ${days} days`:'Activa, 24-hour rental',m:ride+20,rows:[[`Rent${b>1?' × '+b:''}${dt}`,val('scoR')*b*days],fuel('bikeM',b)],steps:['Book online and pick up from a branch such as Madhapur, KPHB, Kondapur or Secunderabad.','Carry your original driving licence and ID. A refundable deposit may apply.',`Ask for the kilometre limit. You will ride about ${Math.round(rt)} km.`],sure:'Rent is a published starting price. Petrol is calculated.',l:[['Check scooters','https://www.royalbrothers.com/hyderabad/bike-rentals/tariff'],map('two-wheeler')]});
+ add({g:'own',rent:val('qSelf')?0:val('selfR')*c5,days,n:'Self-drive rental car',s:c5>1?c5+' hatchbacks':`Hatchback, ${days} day${days>1?'s':''}`,m:drive+25,sure:val('qSelf')?'Rent is the quote you entered.':'Rent is a typical price. Enter your quote below for the exact cost.',rows:[[`Rent${c5>1&&!val('qSelf')?' × '+c5:''}${val('qSelf')?'':dt}`,val('qSelf')||val('selfR')*c5*days],fuel('carM',c5),['Toll, return',toll*c5]],steps:['Compare Zoomcar, Zymo and local operators for the same hours.',`Check the kilometre limit (some plans stop at 120 km a day; you need ${Math.round(rt)} km), fuel policy and deposit.`,'Carry your original licence and Aadhaar. Photograph the car before you drive off.'],note:'Expect higher prices on weekends and around Christmas, New Year and Sankranti. Holiday rates can reach 2 to 3 times normal.',l:[['Zymo','https://zymo.app/self-drive-car-rental-in-hyderabad'],['Zoomcar','https://www.zoomcar.com/'],map('driving')]});
  const go=val('uberR')*km,xl=d.ux*km,c4=Math.ceil(n/4),c6=Math.ceil(n/6),useX=xl*c6<go*c4,ub=useX?xl*c6:go*c4;
  add({g:'cab',n:useX?'UberXL, both ways':'Uber Go, both ways',s:km<=25?'Two city rides':'Two one-way Intercity trips',m:drive+10,sure:val('qUber')?'This is the quote you entered.':'Estimate from Uber’s advertised price. Enter your quote below for the exact cost.',rows:val('qUber')?[['Your quote, both ways',val('qUber')]]:[['Going',ub],['Coming back',ub]],steps:[`Open Uber, ${km<=25?'':'choose Intercity, '}enter your exact pickup and ${esc(name)}.`,'Compare one-way against round trip in the app before you confirm.','Book the return before evening. Fewer cabs wait outside the city.'],note:useX?'':`For comparison, Uber Sedan is about ${inr(km*17.3)} and UberXL about ${inr(xl)} one way. Toll and surge can add to this.`,l:[['Check Uber price',d.uber]]});
  const ol=(55+val('olaR')*km)*c4;
@@ -286,14 +327,14 @@ function options(){
  if(key==='sw'){
   const ret=(list,arr,to)=>{const r=next(list,arr+90);return r?`Return: board bus 600 at the temple at ${clk(r)} to ${to}. Listed times: ${list.map(clk).join(', ')}.`:`No listed direct bus back to ${to} after that. Take an auto to Bhuvanagiri bus stand and a regular bus.`};
   const direct=(nm,fd,list,o,f,to,back)=>{const bus=next(list.map(x=>x+o),t0+fd.m),arr=(bus||0)+85-o;
-   add({g:'pub',n:nm,s:bus?`Next bus you can catch: ${clk(bus)}`:'No listed bus after you arrive. Leave earlier',late:!bus,m:bus?arr-t0:fd.m+85-o,rows:[['Home to bus stop and back',fd.c*2],tick(f)],free,sure:'Bus fare is published. Metro follows the fare chart. Auto fare is an estimate.',steps:[...fd.steps,bus?`Board bus 600 (Metro Express, non-AC) marked Swarnagiri at ${clk(bus)}. Ticket ${inr(f)}.`:`Listed buses here: ${list.map(x=>clk(x+o)).join(', ')}.`,`Get down at Swarnagiri Temple, the last stop${bus?', around '+clk(arr):''}. The stop is about a minute’s walk away.`,...(bus?[ret(back,arr,to)]:[])],note:'Sources disagree on return times. Ask the conductor for the last bus as you get down.',l:[map('transit','Open transit route'),rtc]})};
+   add({g:'pub',n:nm,back,rm:fd.m+85-o,s:bus?`Next bus you can catch: ${clk(bus)}`:'No listed bus after you arrive. Leave earlier',late:!bus,m:bus?arr-t0:fd.m+85-o,rows:[['Home to bus stop and back',fd.c*2],tick(f)],free,sure:'Bus fare is published. Metro follows the fare chart. Auto fare is an estimate.',steps:[...fd.steps,bus?`Board bus 600 (Metro Express, non-AC) marked Swarnagiri at ${clk(bus)}. Ticket ${inr(f)}.`:`Listed buses here: ${list.map(x=>clk(x+o)).join(', ')}.`,`Get down at Swarnagiri Temple, the last stop${bus?', around '+clk(arr):''}. The stop is about a minute’s walk away.`,...(bus?[ret(back,arr,to)]:[])],note:'Sources disagree on return times. Ask the conductor for the last bus as you get down.',l:[map('transit','Open transit route'),rtc]})};
   direct('Direct bus 600 from '+st,F,M('7:30 8:30 10:35 11:35'),off,80,'Uppal',M('8:55 9:55 16:45 17:45'));
   if(st==='Uppal X Roads')direct('Direct bus 600 from JBS',feeder(h,'Jubilee Bus Station',metro['JBS Parade Ground'],'JBS Parade Ground',n,'m:JBS Parade Ground'),M('7:00 8:00'),0,100,'JBS',M('12:10 13:10 20:00 21:00'));
  }
  const ok=t0+F.m>=300&&t0+F.m<=(key==='sw'?1230:1140),aut=Math.ceil(n/3)*80,f2=key==='sw'?100:120,bm=key==='sw'?80:115;
  add({g:'pub',n:key==='sw'?'Bus to Bhuvanagiri, then auto':'Bus to Yadagirigutta',s:ok?'Runs through the day':'Outside bus hours. Leave earlier',late:!ok,m:F.m+15+bm-off+(key==='sw'?15:0),rows:[['Home to bus stop and back',F.c*2],tick(f2),...(key==='sw'?[['Auto to temple and back',aut*2]]:[])],free,sure:'Bus and auto fares are estimates from published ranges.',steps:[...F.steps,key==='sw'?'Board any TGSRTC bus towards Bhuvanagiri, Yadagirigutta or Warangal. Ask “Bhongir stop?” before boarding. Buses run about every 15 to 30 minutes.':'Board a TGSRTC bus marked Yadagirigutta. Services also start from JBS. They run roughly 5 am to 7 pm.',key==='sw'?'Get down at Bhuvanagiri (Bhongir) bus stand.':'Get down at Yadagirigutta bus stand, then take the local bus or auto up to the temple.',...(key==='sw'?['Take an auto to the temple, about 5 km. Agree ₹50 to ₹80 first.']:[])],note:key==='sw'?'Bus fare is within a published range of ₹80 to ₹150. This is the backup when you miss bus 600.':'Fare was noted as ₹110 to ₹120 in August 2026.',l:[map('transit','Open transit route'),rtc]});
  const S=feeder(h,'Secunderabad railway station',metro['Secunderabad East'],'Secunderabad East',n,'m:Secunderabad East'),TL=M(key==='sw'?'7:45 8:10 9:35 12:30 15:35 17:00 19:00':'9:35 17:00 19:00'),tr=next(TL,t0+S.m+15),run=key==='sw'?55:75,ta=key==='sw'?aut:Math.ceil(n/3)*120,tf=key==='sw'?30:40;
- add({g:'pub',n:'Train, then auto',s:tr?`Next train you can catch: ${clk(tr)}`:'No listed train after you arrive. Leave earlier',late:!tr,m:tr?tr+run+20-t0:S.m+run+35,rows:[['Home to station and back',S.c*2],[`Train, ${n} × ${inr(tf)} × 2`,tf*n*2],['Auto to temple and back',ta*2]],sure:'Train fare is from eRail. Auto fares are estimates.',steps:[...S.steps,`Buy an unreserved ticket at the counter or on the UTS app. ${tr?'Board the '+clk(tr)+' train.':'Listed trains: '+TL.map(clk).join(', ')+'.'}`,key==='sw'?'Get down at Bhongir (BG), about an hour later. Take an auto to the temple, 4 km, ₹50 to ₹80.':'Get down at Yadadri station and take an auto to the temple. The auto fare here is an estimate.',key==='sw'?'Return trains from Bhongir include 3:55 pm, 5:10 pm and 7:10 pm.':'Check the return train before you go. If it does not suit, come back by bus.'],note:'Timings change, so check the train for your date.',l:[['Check trains','https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG'],map('transit','Open transit route')]});
+ add({g:'pub',n:'Train, then auto',back:key==='sw'?M('15:55 17:10 19:10'):null,rm:S.m+run+20,s:tr?`Next train you can catch: ${clk(tr)}`:'No listed train after you arrive. Leave earlier',late:!tr,m:tr?tr+run+20-t0:S.m+run+35,rows:[['Home to station and back',S.c*2],[`Train, ${n} × ${inr(tf)} × 2`,tf*n*2],['Auto to temple and back',ta*2]],sure:'Train fare is from eRail. Auto fares are estimates.',steps:[...S.steps,`Buy an unreserved ticket at the counter or on the UTS app. ${tr?'Board the '+clk(tr)+' train.':'Listed trains: '+TL.map(clk).join(', ')+'.'}`,key==='sw'?'Get down at Bhongir (BG), about an hour later. Take an auto to the temple, 4 km, ₹50 to ₹80.':'Get down at Yadadri station and take an auto to the temple. The auto fare here is an estimate.',key==='sw'?'Return trains from Bhongir include 3:55 pm, 5:10 pm and 7:10 pm.':'Check the return train before you go. If it does not suit, come back by bus.'],note:'Timings change, so check the train for your date.',l:[['Check trains','https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG'],map('transit','Open transit route')]});
  return O}
 let open=null,mp=null,lay=null,shown='';
 function drawMap(){const h=home(),d=destAt();if(!window.L||!h||!d)return;$('map').hidden=false;
@@ -309,7 +350,7 @@ function drawMap(){const h=home(),d=destAt();if(!window.L||!h||!d)return;$('map'
 // Choose a start or destination by tapping the map.
 let tap=null;
 function tapMode(from){if(!mp){$('status').textContent='The map needs internet. Try again when you are online.';return}
- tap={from};$('tapb').hidden=false;$('tapt').textContent=from?'Tap your starting point on the map':'Tap your destination on the map';$('map').scrollIntoView({behavior:'smooth',block:'center'})}
+ tap={from};$('tapb').hidden=false;$('tapt').textContent=from==='stop'?'Tap the stop on the map':from?'Tap your starting point on the map':'Tap your destination on the map';$('map').scrollIntoView({behavior:'smooth',block:'center'})}
 async function tapped(e){if(!tap)return;const{from}=tap;tap=null;$('tapb').hidden=true;const at=[e.latlng.lat,e.latlng.lng];let n='Pinned location';
  try{const j=await getJ(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=en&lat=${at[0]}&lon=${at[1]}`);n=j.name||(j.display_name||'').split(',')[0]||n}catch(e){}
  choose(from,{n,at})}
@@ -319,18 +360,18 @@ function draw(){try{drawMap()}catch(e){$('map').hidden=true}
  const other=$('dest').value==='other';$('lFare').hidden=!other;
  const n=Math.max(1,Math.round(val('n'))),km=val('km')||1;
  $('status').textContent=$('man').value?'Using the distance you typed. Tap “Fetch road distance” to replace it.':busy||(info?`Road distance fetched: ${info.city} km one way${info.via?' through Uppal':''}${info.via&&info.fast>info.city*1.05?`, or ${info.fast} km by the fastest car route`:''}.`:'');
- let O=options(),g=$('show').value;const all=O,has={all:()=>1,metro:o=>o.steps.some(x=>x.R),pub:o=>o.g==='pub',cab:o=>o.g==='cab',own:o=>o.g==='own'};if(!has[g])g='all';O=O.filter(has[g]);
+ let O=options(),g=$('show').value;every=O;const has={all:()=>1,metro:o=>o.steps.some(x=>x.R),pub:o=>o.g==='pub',cab:o=>o.g==='cab',own:o=>o.g==='own'};if(!has[g])g='all';O=O.filter(has[g]);
  $('chips').innerHTML=[['all','All'],['metro','Metro'],['pub','Bus and train'],['cab','Cabs'],['own','Drive or ride']].map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===g}">${c[1]}</button>`).join('');
  $('tsum').textContent=`${n} ${n>1?'people':'person'}, leaving ${clk(M($('t').value||'07:00')[0])}`;
  const k=$('sort').value==='time'?'m':'cost';O.sort((a,b)=>!!a.late-!!b.late||a[k]-b[k]);
  const mx=Math.max(1,...O.map(o=>o[k])),f=O[0];
- if(!f){$('best').textContent='Nothing to compare yet';$('sub').textContent=g==='metro'?'No metro station is useful for this trip. The metro only runs inside Hyderabad.':'Choose another option above.';cur=null;metroMap();$('list').innerHTML='';return}
+ if(!f){$('best').textContent='Nothing to compare yet';$('sub').textContent=g==='metro'?'No metro station is useful for this trip. The metro only runs inside Hyderabad.':'Choose another option above.';cur=null;metroMap();$('list').innerHTML='';drawPlan();return}
  if(!O.some(o=>o.n===open))open=open===''?'':f.n;
  const fig=k==='m'?dur(f.m)+' one way':inr(f.cost)+' round trip',kind={metro:' using the metro',pub:' by bus or train',cab:' by cab',own:' driving or riding'}[g]||'';
  $('best').textContent=`${k==='m'?'Fastest':'Cheapest'}${kind}: ${f.n}, ${fig}`;
  $('sub').textContent=`For ${n} ${n>1?'people':'person'}, ${info?'':'about '}${(km*2).toFixed(1).replace('.0','')} km there and back. Tap any row for steps and costs.`;
- $('list').innerHTML=O.map((o,i)=>`<details class="o${i?'':' first'}" data-n="${esc(o.n)}"${o.n===open?' open':''}><summary>${ico(o.n)}<div><h3>${esc(o.n)}</h3><small>${esc(o.s)}</small></div><div class="amt"><b>${inr(o.cost)}</b><small>${dur(o.m)}${n>1?'<br>'+inr(o.cost/n)+' each':''}</small></div><div class="bar"><i style="width:${Math.max(1,o[k]/mx*100)}%"></i></div></summary><div class="body"><div><h4>What to do</h4><ol class="st">${o.steps.map(s=>s.R?mview(s.R):`<li>${s}</li>`).join('')}</ol></div><div class="cost"><h4>Round-trip cost</h4>${o.rows.map(r=>`<div><span>${esc(r[0])}</span><span>${inr(r[1])}</span></div>`).join('')}${o.free?`<div><span>Women’s bus tickets</span><span>${esc(o.free)}</span></div>`:''}<div><span>Total</span><span>${inr(o.cost)}</span></div>${o.sure?`<small>${o.sure}</small>`:''}</div>${o.note?`<p class="note">${o.note}</p>`:''}<div class="lnk">${o.l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div></div></details>`).join('')
-last=O;cur=O.find(o=>o.n===open)||null;try{metroMap()}catch(e){}}
+ $('list').innerHTML=O.map((o,i)=>`<details class="o${i?'':' first'}" data-n="${esc(o.n)}"${o.n===open?' open':''}><summary>${ico(o.n)}<div><h3>${esc(o.n)}</h3><small>${esc(o.s)}</small></div><div class="amt"><b>${inr(o.cost)}</b><small>${dur(o.m)}${n>1?'<br>'+inr(o.cost/n)+' each':''}</small></div><div class="bar"><i style="width:${Math.max(1,o[k]/mx*100)}%"></i></div></summary><div class="body"><div><h4>What to do</h4><ol class="st">${o.steps.map(s=>s.R?mview(s.R):`<li>${s}</li>`).join('')}</ol></div><div class="cost"><h4>Round-trip cost</h4>${o.rows.map(r=>`<div><span>${esc(r[0])}</span><span>${inr(r[1])}</span></div>`).join('')}${o.free?`<div><span>Women’s bus tickets</span><span>${esc(o.free)}</span></div>`:''}<div><span>Total</span><span>${inr(o.cost)}</span></div>${o.sure?`<small>${o.sure}</small>`:''}</div>${o.note?`<p class="note">${o.note}</p>`:''}<div class="lnk">${o.l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}<button type="button" data-share="${esc(o.n)}">Share on WhatsApp</button><button type="button" data-plan="${esc(o.n)}">Plan this trip</button></div></div></details>`).join('')
+last=O;cur=O.find(o=>o.n===open)||null;try{metroMap()}catch(e){}drawPlan();if(view==='plan')weather();if(view==='stops'&&!busy)multi()}
 let last=[],cur=null,ml=null,fitM=0;
 // Draws the open option's metro lines and its boarding, change and exit stations on the map.
 function metroMap(){if(!mp)return;ml=ml||L.layerGroup().addTo(mp);ml.clearLayers();const R=cur?.steps.find(x=>x.R)?.R;if(!R){if(fitM){fitM=0;mp.fitBounds(L.featureGroup(lay.getLayers()).getBounds(),{padding:[34,34]})}return}fitM=1;
@@ -347,11 +388,171 @@ addEventListener('input',e=>{const i=e.target.id;if(!ids.includes(i))return;
  save();draw()});
 combo(true);combo(false);
 $('rf').addEventListener('click',()=>road(true));addEventListener('online',()=>{if(!info&&!$('man').value)road()});
-$('reset').addEventListener('click',()=>{put(base);open=null;save();road()});
+$('reset').addEventListener('click',()=>{put({...base,day:$('day').value});open=null;save();road()});
 const start=d=>{let s={};try{s=JSON.parse(localStorage.getItem('tripcompare1'))||{}}catch(e){}put({...base,...s,...(d&&d.dest?d:{})});draw();road()};
 if(self===top&&isSecureContext&&navigator.geolocation){$('gps').hidden=false;$('gps').addEventListener('click',()=>{$('status').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(g=>{$('pin').value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);$('pname').value='My location';$('area').value='';names();$('man').value='';save();road()},()=>{$('status').textContent='Could not get your location. Allow location for this site, or type your area.'},{enableHighAccuracy:true,timeout:15000})})}
 if(self===top&&'serviceWorker'in navigator&&isSecureContext&&!/claude/.test(location.hostname)&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ===== Views: Routes, Plan, Stops, Spending, Saved =====
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){say('This phone did not allow saving. Check private browsing or free up space.');return false}};
+const today=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const nice=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(document.documentElement.lang==='te'?'te-IN':'en-IN',{weekday:'short',day:'numeric',month:'short'})};
+let sayT;function say(t,undo){$('toastT').textContent=t;$('toastU').hidden=!undo;$('toastU').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$('toast').hidden=true,undo?8000:4500)}
+const VIEWS=['routes','plan','stops','spend','saved'];let view='routes';
+function go(v,quiet){view=VIEWS.includes(v)?v:'routes';VIEWS.forEach(x=>$('v-'+x).hidden=x!==view);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));
+ document.body.classList.toggle('nomap',/plan|spend|saved/.test(view));if(mp)mp.invalidateSize();
+ if(!quiet){if(view==='routes')scrollTo(0,0);else if(innerWidth<900)(view==='stops'&&mp?$('map'):$('v-'+view)).scrollIntoView()}layers();if(view==='plan')weather();if(view==='stops')multi()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+const here=()=>({from:$('from').value,to:$('dest').value==='other'?$('oname').value:D[$('dest').value].n}),tripName=()=>{const h=here();return h.from+' → '+h.to};
+
+// ===== Plan: chosen option, budget, return =====
+let every=[],plan=null;
+function pickPlan(){const L=every.slice().sort((a,b)=>!!a.late-!!b.late||a.cost-b.cost),w=$('pick').dataset.want;
+ $('pick').innerHTML=L.map(o=>`<option value="${esc(o.n)}">${esc(o.n)} · ${inr(o.cost)}</option>`).join('');
+ plan=L.find(o=>o.n===w)||L[0]||null;if(plan)$('pick').value=plan.n}
+const extraRent=()=>{if(!plan?.rent)return 0;const B=backPlan(),[h,m]=($('t').value||'07:00').split(':');return Math.max(0,Math.ceil((B.home-h*60-m)/1440)-plan.days)*plan.rent};
+const budget=()=>{const n=Math.max(1,Math.round(val('n'))),r=[['Travel',plan?plan.cost:0],['Rent for extra days',extraRent()],['Food',val('bFood')*n],['Tickets and darshan',val('bTix')*n],['Parking',val('bPark')],['Hotel',val('bHotel')*val('bNight')],['Shopping and other',val('bOther')]];return{n,r,t:r.reduce((s,x)=>s+x[1],0)}};
+function backPlan(){if(!plan)return null;const[h,m]=($('t').value||'07:00').split(':'),t0=h*60+ +m,rm=plan.rm||plan.m,arr=t0+plan.m,out={arr,warn:[]},metroR=plan.steps.find(x=>x.R)?.R;let lv=arr+Math.round(val('stay')*60)+Math.round(val('bNight'))*1440;const day0=Math.floor(lv/1440)*1440;
+ const latest=[];
+ if(plan.back){const nx=plan.back.map(x=>x+day0).find(x=>x>=lv),lastB=plan.back[plan.back.length-1]+day0;latest.push(lastB);if(nx!=null)lv=nx;else{out.miss=1;out.warn.push(`The last listed return is at ${at2(lastB)}. With this stay you would miss it. Leave home earlier or stay for less time.`)}}
+ if(metroR){const lim=day0+1380-(rm-metroR.m);latest.push(lim);if(lv>lim)out.warn.push('The metro would be closed when you get back to the station. It stops at about 11 pm, so plan an auto or cab for that part.')}
+ if(plan.g==='pub'&&!plan.back&&!metroR)out.warn.push('I do not have return timings for this '+(/train/i.test(plan.n)?'train. Check the last train when you get down.':'bus. Ask for the last bus when you get down.'));
+ if(plan.g==='own'&&((lv+rm)%1440>1320||(lv+rm)%1440<300))out.warn.push('You would be driving late at night. Consider starting earlier or staying overnight.');
+ if(/Round-trip cab/.test(plan.n)&&lv>=1440)out.warn.push('The driver and cab usually cost more for an overnight stay. Ask for the price before you book.');
+ out.leave=lv;out.home=lv+rm;out.last=latest.length?Math.min(...latest):null;return out}
+const at2=m=>clk(m)+(m>=1440?m>=2880?` (${Math.floor(m/1440)} days later)`:' (next day)':'');
+function drawPlan(){pickPlan();const b=budget(),B=backPlan();
+ $('bsum').innerHTML=b.r.filter(x=>x[1]).map(x=>`<div><span>${x[0]}</span><span>${inr(x[1])}</span></div>`).join('')+`<div><span>Total for ${b.n} ${b.n>1?'people':'person'}</span><span>${inr(b.t)}</span></div>`;
+ $('beach').textContent=b.n>1?`${inr(b.t/b.n)} each`:'';
+ $('ret').innerHTML=B?`<ol class="st"><li>Leave home at ${clk(M($('t').value||'07:00')[0])}</li><li>Reach ${esc(here().to)} at about ${at2(B.arr)}</li>${B.miss?'':`<li>Start back at ${at2(B.leave)}</li><li>Reach home at about ${at2(B.home)}</li>`}</ol>${B.last!=null&&B.last>0?`<p>Latest safe time to start back: ${at2(B.last)}</p>`:''}${B.warn.map(w=>`<p class="warn">${w}</p>`).join('')}`:'';
+ rainTip();drawSpend();drawSaved()}
+
+// ===== Weather =====
+const WX=c=>c===0?'Clear sky':c<=2?'Partly cloudy':c===3?'Cloudy':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Rain showers':'Thunderstorm';
+let wx=null,wxKey='',wxBusy=0;
+async function getWx(p){
+ try{const j=await getJ(`https://api.open-meteo.com/v1/forecast?latitude=${p[0].toFixed(3)}&longitude=${p[1].toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=Asia%2FKolkata&forecast_days=16`,9000),d=j.daily;
+  return d.time.map((t,i)=>({t,s:WX(d.weather_code[i]),hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i],p:d.precipitation_probability_max[i],mm:d.precipitation_sum[i]}))}catch(e){}
+ const j=await getJ(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${p[0].toFixed(3)}&lon=${p[1].toFixed(3)}`),G={};let end=0;
+ for(const x of j.properties.timeseries){const a=Date.parse(x.time),t=new Date(a+198e5).toISOString().slice(0,10),g=G[t]=G[t]||{t,T:[],mm:0,c:[]},q=x.data.next_1_hours||x.data.next_6_hours,len=x.data.next_1_hours?36e5:216e5;g.T.push(x.data.instant.details.air_temperature);
+  if(q&&a>=end){g.mm+=q.details.precipitation_amount||0;g.c.push(q.summary.symbol_code);end=a+len}}
+ return Object.values(G).map(g=>{const k=g.c.join(' ');return{t:g.t,s:/thunder/.test(k)?'Thunderstorm':g.mm>=1?'Rain':/fog/.test(k)?'Fog':(k.match(/(^| )cloudy/g)||[]).length>g.c.length/2?'Cloudy':/partly/.test(k)?'Partly cloudy':'Clear sky',hi:Math.max(...g.T),lo:Math.min(...g.T),p:null,mm:Math.round(g.mm*10)/10}})}
+async function weather(){const d=destAt(),h=home();if(!d||!h)return;const key=ll(d)+ll(h);if(key===wxKey&&wx&&Date.now()-wx.at<36e5){drawWx();return}if(wxBusy===key)return;wxBusy=key;
+ const old=store('tripwx1',{})[key];wx=old||null;drawWx(old?'':'Getting the forecast…');
+ try{const[a,b]=await Promise.all([getWx(d),getWx(h)]);if(wxBusy!==key)return;wx={at:Date.now(),d:a,h:b};wxKey=key;keep('tripwx1',{[key]:wx});drawWx()}catch(e){if(wxBusy===key)drawWx(old?'Saved forecast, not updated now.':'No forecast right now. Check your internet and open this page again.')}
+ if(wxBusy===key)wxBusy=0}
+const wet=x=>x&&((x.p??0)>=40||x.mm>=1||/Rain|Thunder|Drizzle/.test(x.s));
+function wxRow(n,x){return x?`<div class="wx"><b>${esc(n)}</b><span>${x.s}</span><span>${Math.round(x.lo)}° to ${Math.round(x.hi)}°C</span><span>${x.p!=null?`Rain chance ${x.p}%`:`Rain ${x.mm} mm`}</span></div>`:`<div class="wx"><b>${esc(n)}</b><span>No forecast for this date yet</span></div>`}
+function drawWx(msg){const day=$('day').value||today(),f=L=>L?.find(x=>x.t===day),h=here();
+ $('wxout').innerHTML=(wx?wxRow(h.to,f(wx.d))+wxRow(h.from,f(wx.h)):'')+(msg?`<p>${msg}</p>`:'');rainTip()}
+function rainTip(){const day=$('day').value||today(),a=wx?.d?.find(x=>x.t===day),b=wx?.h?.find(x=>x.t===day),r=wet(a)||wet(b),bike=plan&&/bike|scooter/i.test(plan.n);
+ $('wxtip').hidden=!(r||(a&&a.hi>=38));$('wxtip').textContent=r?bike?'Rain is likely. Carry raincoats, ride slowly, or choose a bus, train or car instead.':'Rain is likely. Carry an umbrella and allow extra time.':'It will be very hot. Start early and carry water.'}
+
+// ===== Share =====
+function shareText(o){const h=here(),b=budget(),B=backPlan(),T=x=>window.tr?tr(x):x,strip=x=>{const e=document.createElement('i');e.innerHTML=x;return e.textContent},L=[];
+ L.push(`*${h.from} → ${h.to}*`,nice($('day').value||today())+', '+clk(M($('t').value||'07:00')[0]),'',`*${T(o.n)}*: ${inr(o.cost)} (${T('Round-trip cost')}), ${T(dur(o.m))}`,'');
+ let i=1;o.steps.forEach(s=>{if(s.R){s.R.legs.forEach((g,k)=>{L.push(`${i++}. ${T(k?`Change to the ${g.l} Line`:`${g.l} Line`)}: ${g.from} → ${g.to} (${T('towards '+g.d)}, ${T(g.n+(g.n>1?' stops':' stop'))})`)});L.push(`   ${T('Metro ticket')}: ${inr(s.R.fare)}`)}else L.push(`${i++}. ${strip(s).split(/(?<=[.?!])\s+/).map(T).join(' ')}`)});
+ if(plan&&o.n===plan.n){if(B&&!B.miss)L.push('',`${T('Start back')}: ${T(at2(B.leave))}. ${T('Reach home')}: ${T(at2(B.home))}`);if(b.t>o.cost)L.push(`${T('Trip budget')}: ${inr(b.t)}${b.n>1?` (${T(inr(b.t/b.n)+' each')})`:''}`)}
+ const d=destAt();L.push('',`${T('Map')}: https://www.google.com/maps/search/?api=1&query=${d.map(x=>x.toFixed(5)).join('%2C')}`,T('Prices are estimates. Check before you go.'));return L.join('\n')}
+function share(o){if(!o)return;$('shtext').value=shareText(o);$('shwa').href='https://wa.me/?text='+encodeURIComponent($('shtext').value);$('shmore').hidden=!navigator.share;$('sheet').showModal()}
+$('shtext').addEventListener('input',()=>$('shwa').href='https://wa.me/?text='+encodeURIComponent($('shtext').value));
+$('shcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('shtext').value);say('Copied')}catch(e){$('shtext').select();say('Press and hold the text to copy it')}});
+$('shmore').addEventListener('click',()=>navigator.share({text:$('shtext').value}).catch(()=>{}));
+$('shx').addEventListener('click',()=>$('sheet').close());
+$('planshare').addEventListener('click',()=>share(plan));
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(b)share(last.find(o=>o.n===b.dataset.share));const p=e.target.closest('[data-plan]');if(p){$('pick').dataset.want=p.dataset.plan;drawPlan();go('plan')}});
+$('pick').addEventListener('change',()=>{$('pick').dataset.want=$('pick').value;drawPlan()});
+
+// ===== Several stops =====
+let sl=null,pl=null,ms=store('tripstops1',[]),mr=null,mtok=0;
+const saveStops=()=>keep('tripstops1',ms);
+function addStop(x){if(ms.length>=8){say('You can add up to 8 stops');return}ms.push({n:x.n,at:x.at});saveStops();multi()}
+function multiPts(){const h=here();return[{n:h.from,at:home()},{n:h.to,at:destAt()},...ms,{n:h.from,at:home()}]}
+async function multi(){const P=multiPts();drawStops();if(!P[0].at||!P[1].at){return}const key=P.map(p=>ll(p.at)).join(';'),c=store('tripmulti1',{}),me=++mtok;
+ if(c[key]){mr=c[key];drawStops();layers();return}mr=null;drawStops('Fetching the road distance…');layers();await wait(900);if(me!==mtok)return;
+ try{const j=await getJ(OS+'route/v1/driving/'+key+'?overview=simplified&geometries=geojson');if(me!==mtok)return;if(j.code!=='Ok')throw 0;const r=j.routes[0];
+  mr={km:Math.round(r.distance/100)/10,m:r.duration/60*1.6,legs:r.legs.map(l=>[Math.round(l.distance/100)/10,l.duration/60*1.6]),line:r.geometry.coordinates.map(q=>[+q[1].toFixed(4),+q[0].toFixed(4)])};
+  c[key]=mr;const E=Object.entries(c).slice(-12);keep('tripmulti1',Object.fromEntries(E));drawStops();layers()}
+ catch(e){if(me!==mtok)return;const L=P.slice(1).map((p,i)=>{const k=Math.round(hav(P[i].at,p.at)*1.25*10)/10;return[k,k/36*60]}),km=L.reduce((s,x)=>s+x[0],0);mr={km:Math.round(km*10)/10,m:L.reduce((s,x)=>s+x[1],0),legs:L,line:P.map(p=>p.at),est:1};drawStops('Could not reach the road service, so these distances are estimates.');layers()}}
+function drawStops(msg){const P=multiPts();
+ $('slist').innerHTML=P.map((p,i)=>{const mine=i>1&&i<P.length-1,k=i-2;return`<li><b data-raw>${esc(p.n||'?')}</b>${mine?`<span class="mv"><button type="button" data-up="${k}" aria-label="Move up" ${k?'':'disabled'}>↑</button><button type="button" data-dn="${k}" aria-label="Move down" ${k<ms.length-1?'':'disabled'}>↓</button><button type="button" data-rm="${k}" aria-label="Remove">✕</button></span>`:''}${mr&&i<P.length-1&&mr.legs[i]?`<small>${mr.legs[i][0]} km, about ${dur(mr.legs[i][1])}</small>`:''}</li>`}).join('');
+ $('sbest').hidden=ms.length<2;$('sclear').hidden=!ms.length;
+ if(!mr){$('smsg').textContent=msg||'';$('scost').innerHTML='';return}
+ const n=Math.max(1,Math.round(val('n'))),p=val('petrol'),b=Math.ceil(n/2),c=Math.ceil(n/5),c4=Math.ceil(n/4),days=Math.max(1,Math.ceil(mr.m/660)),toll=val('toll'),bike=mr.km/Math.max(1,val('bikeM'))*p*b,car=mr.km/Math.max(1,val('carM'))*p*c+toll*c,
+  R=[['Own bike',bike],['Rented scooter',bike+val('scoR')*b*days],['Own car',car],['Self-drive rental car',car+val('selfR')*c*days],['Round-trip cab with driver',Math.max(2000,(mr.km>300?Math.min(13.5,val('rtR')):val('rtR'))*mr.km)*c4]].sort((x,y)=>x[1]-y[1]);
+ $('smsg').textContent=msg||(mr.est?'Could not reach the road service, so these distances are estimates.':'');
+ $('scost').innerHTML=`<p class="big">${mr.km} km in total, about ${dur(mr.m)} of driving</p><div class="cost">${R.map(x=>`<div><span>${x[0]}</span><span>${inr(x[1])}</span></div>`).join('')}</div><p>Costs are for the whole loop. Tolls beyond the amount in Change the rates are not included. Bikes are not allowed on the Outer Ring Road, so their distance can differ.</p><div class="lnk"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${P[0].at.join('%2C')}&destination=${P[0].at.join('%2C')}&waypoints=${P.slice(1,-1).map(x=>x.at.join('%2C')).join('%7C')}&travelmode=driving">Open all stops in Google Maps</a></div>`}
+$('slist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.rm!=null){const k=+d.rm,x=ms.splice(k,1)[0];say('Stop removed',()=>{ms.splice(k,0,x);saveStops();multi()})}else{const k=+(d.up??d.dn),j=d.up!=null?k-1:k+1;[ms[k],ms[j]]=[ms[j],ms[k]]}saveStops();multi()});
+$('sclear').addEventListener('click',()=>{const o=ms;ms=[];saveStops();multi();say('All stops removed',()=>{ms=o;saveStops();multi()})});
+// Tries every order of the added stops (nearest-first beyond 7) and keeps the shortest loop.
+$('sbest').addEventListener('click',()=>{const A=destAt(),Z=home();let best=null;const len=o=>{let s=0,p=A;for(const x of o){s+=hav(p,x.at);p=x.at}return s+hav(p,Z)};
+ if(ms.length<=7){const go2=(r,o)=>{if(!r.length){const l=len(o);if(!best||l<best.l)best={l,o}}r.forEach((x,i)=>go2([...r.slice(0,i),...r.slice(i+1)],[...o,x]))};go2(ms,[])}else{const r=ms.slice(),o=[];let p=A;while(r.length){r.sort((x,y)=>hav(p,x.at)-hav(p,y.at));p=r[0].at;o.push(r.shift())}best={o}}
+ const same=best.o.every((x,i)=>x===ms[i]);ms=best.o;saveStops();multi();say(same?'This is already the shortest order':'Stops put in the shortest order')});
+
+// ===== Petrol, food and toilets on the way =====
+const KIND={fuel:['Petrol pumps','#b5530a','petrol pump'],food:['Food','#7a2f8c','restaurants'],toilets:['Toilets','#1769d6','public toilets'],hospital:['Hospitals','#c4183a','hospitals']};
+let near=null,nk='fuel',ntok=0;
+function sample(line,max){const o=[line[0]];let gap=0,tot=0;for(let i=1;i<line.length;i++)tot+=hav(line[i-1],line[i]);const step=tot/max;for(let i=1;i<line.length;i++){let a=line[i-1];const b=line[i],d=hav(a,b);gap+=d;if(gap>=step||i===line.length-1){o.push(b);gap=0}}return{pts:o,tot}}
+function along(line,p){let s=0,b=[1e9,0];for(let i=1;i<line.length;i++){const a=line[i-1],c=line[i],d=hav(a,c),kx=Math.cos(p[0]*Math.PI/180),ux=(c[1]-a[1])*kx,uy=c[0]-a[0],t=Math.max(0,Math.min(1,(((p[1]-a[1])*kx)*ux+(p[0]-a[0])*uy)/(ux*ux+uy*uy||1))),q=[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t],e=hav(p,q);if(e<b[0])b=[e,s+d*t];s+=d}return b}
+async function findNear(k){nk=k;const line=(view==='stops'&&mr?.line)||info?.line;const me=++ntok;near=null;drawNear();if(!line||line.length<2){$('nmsg').textContent='Fetch the road distance first, then try again.';return}
+ const{pts,tot}=sample(line,45),R=tot>150?1500:900,ck=k+':'+ll(line[0])+ll(line[line.length-1])+line.length,C=store('tripnear1',{});
+ if(C[ck]&&Date.now()-C[ck].at<12096e5){near=C[ck].L;drawNear();layers();return}
+ $('nmsg').textContent='Looking along your route…';
+ const f={fuel:'[amenity=fuel]',food:'[amenity~"^(restaurant|fast_food|cafe|food_court)$"][name]',toilets:'[amenity=toilets]',hospital:'[amenity=hospital][name]'}[k],q=`[out:json][timeout:20];nwr(around:${R},${pts.map(p=>p.map(v=>v.toFixed(4)).join(',')).join(',')})${f};out center 300;`;
+ let L=null;
+ for(const s of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter']){try{const j=await getJ(s+'?data='+encodeURIComponent(q),12000);if(me!==ntok)return;if(j.remark&&!j.elements.length)continue;L=j.elements.map(x=>({n:x.tags?.name||x.tags?.brand||'',at:[x.lat??x.center.lat,x.lon??x.center.lon]}));break}catch(e){if(me!==ntok)return}}
+ if(!L){try{L=[];const m=tot>120?4:tot>40?3:2,size=Math.ceil(pts.length/m);
+  for(let i=0;i<m;i++){const s=pts.slice(i*size,(i+1)*size+1);if(!s.length)continue;if(i)await wait(1100);const la=s.map(p=>p[0]),lo=s.map(p=>p[1]),pad=.012,j=await getJ(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&accept-language=en&viewbox=${Math.min(...lo)-pad},${Math.max(...la)+pad},${Math.max(...lo)+pad},${Math.min(...la)-pad}&amenity=${k==='food'?'restaurant':k}`);if(me!==ntok)return;L.push(...j.map(x=>({n:x.name||'',at:[+x.lat,+x.lon]})))}}catch(e){if(me!==ntok)return;L=L&&L.length?L:null}}
+ if(!L){$('nmsg').textContent='The free map service is busy. Try again later, or use the Google Maps button.';return}
+ const seen=new Set();L=L.map(x=>{const[a,b]=along(line,x.at);return{...x,off:a,km:b}}).filter(x=>x.off<=R/1000*1.6).filter(x=>{const i=x.at.map(v=>v.toFixed(3)).join();if(seen.has(i))return false;seen.add(i);return true}).sort((a,b)=>a.km-b.km);
+ if(L.length>60){const s=L.length/60;L=Array.from({length:60},(_,i)=>L[Math.floor(i*s)])}
+ near=L;C[ck]={at:Date.now(),L};keep('tripnear1',Object.fromEntries(Object.entries(C).slice(-8)));drawNear();layers()}
+function drawNear(){document.querySelectorAll('#nk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===nk));const d=destAt();
+ $('ngm').href='https://www.google.com/maps/search/'+encodeURIComponent(KIND[nk][2]+' near '+(here().to||'Hyderabad'));
+ if(!near){$('nlist').innerHTML='';return}$('nmsg').textContent=near.length?`${near.length} found along your route. Call ahead or check Google Maps for opening hours.`:'None are marked on the free map for this route. Try the Google Maps button.';
+ $('nlist').innerHTML=near.map(x=>`<li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${x.at.join('%2C')}">${esc(x.n||KIND[nk][0])}</a><small>${x.km.toFixed(1)} km from start, ${x.off<.1?'on the road':Math.round(x.off*10)*100+' m off the road'}</small></li>`).join('')}
+$('nk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)findNear(b.dataset.k)});
+
+// Extra map layers for the open view
+function layers(){if(!mp||!window.L)return;sl=sl||L.layerGroup().addTo(mp);pl=pl||L.layerGroup().addTo(mp);sl.clearLayers();pl.clearLayers();const T=t=>{const e=document.createElement('span');e.textContent=t;return e};
+ if(view==='stops'){if(ms.length&&mr){L.polyline(mr.line,{color:'#5b3fc4',weight:6,opacity:.85}).addTo(sl);ms.forEach((x,i)=>L.circleMarker(x.at,{radius:9,color:'#fff',weight:3,fillColor:'#5b3fc4',fillOpacity:1}).bindTooltip(T(`${i+2}. ${x.n}`),{permanent:true,direction:'top',offset:[0,-8]}).addTo(sl));mp.fitBounds(L.featureGroup([...lay.getLayers(),...sl.getLayers()]).getBounds(),{padding:[36,36]})}
+  if(near)near.forEach(x=>L.circleMarker(x.at,{radius:6,color:'#fff',weight:2,fillColor:KIND[nk][1],fillOpacity:1}).bindTooltip(T(x.n||KIND[nk][0])).addTo(pl))}}
+
+// ===== Spending =====
+let ex=store('tripexp1',[]),editId=null;const CATS=['Petrol','Tickets','Food','Cab or auto','Hotel','Parking and toll','Shopping','Other'];
+$('ecat').innerHTML=CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
+function drawSpend(){const t=tripName(),names=[...new Set([t,...ex.map(x=>x.trip)])],w=$('etrip').value;$('etrip').innerHTML=names.map(x=>`<option data-raw>${esc(x)}</option>`).join('');$('etrip').value=names.includes(w)?w:t;
+ const T=$('etrip').value,L=ex.filter(x=>x.trip===T).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),s=L.reduce((a,x)=>a+x.amt,0),est=T===t?budget().t:null;
+ $('esum').innerHTML=`<div><span>Spent so far</span><span>${inr(s)}</span></div>${est?`<div><span>Planned budget</span><span>${inr(est)}</span></div><div><span>${s>est?'Over budget by':'Left to spend'}</span><span>${inr(Math.abs(est-s))}</span></div>`:''}`;
+ $('emeter').hidden=!est;$('emeter').firstElementChild.style.width=est?Math.min(100,s/est*100)+'%':0;$('emeter').classList.toggle('over',!!est&&s>est);
+ $('elist').innerHTML=L.length?L.map(x=>`<li><div><b>${esc(x.cat)}</b>${x.note?` <span data-raw>${esc(x.note)}</span>`:''}<small>${nice(x.date)}</small></div><b>${inr(x.amt)}</b><span class="mv"><button type="button" data-ed="${x.id}">Edit</button><button type="button" data-del="${x.id}" aria-label="Delete">✕</button></span></li>`).join(''):'<li>Nothing noted yet. Add your first expense above.</li>';$('ecsv').hidden=!L.length}
+const resetE=()=>{editId=null;$('ef').reset();$('edate').value=today();$('esave').textContent='Add expense';$('ecan').hidden=true};
+$('ef').addEventListener('submit',e=>{e.preventDefault();const amt=Math.round(parseFloat($('eamt').value)*100)/100;if(!(amt>0)){say('Type the amount you spent');$('eamt').focus();return}
+ const r={id:editId||Date.now(),trip:$('etrip').value,date:$('edate').value||today(),cat:$('ecat').value,note:$('enote').value.trim(),amt};if(editId)ex=ex.map(x=>x.id===editId?{...r,trip:x.trip}:x);else ex.push(r);if(keep('tripexp1',ex))say(editId?'Expense updated':'Expense added');resetE();drawSpend()});
+$('ecan').addEventListener('click',resetE);$('etrip').addEventListener('change',drawSpend);
+$('elist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed){const x=ex.find(y=>y.id==b.dataset.ed);editId=x.id;$('eamt').value=x.amt;$('ecat').value=x.cat;$('enote').value=x.note;$('edate').value=x.date;$('esave').textContent='Save changes';$('ecan').hidden=false;$('eamt').focus()}
+ else{const x=ex.find(y=>y.id==b.dataset.del);ex=ex.filter(y=>y!==x);keep('tripexp1',ex);drawSpend();say('Expense deleted',()=>{ex.push(x);keep('tripexp1',ex);drawSpend()})}});
+$('ecsv').addEventListener('click',()=>{const T=$('etrip').value,q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},rows=[['Date','Trip','Type','Note','Amount'],...ex.filter(x=>x.trip===T).map(x=>[x.date,x.trip,x.cat,x.note,x.amt])],a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map((v,i)=>typeof v==='number'?v:q(v)).join(',')).join('\r\n')],{type:'text/csv'}));a.download='trip-expenses.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+
+// ===== Saved places and trips =====
+let sv=store('tripsaved1',{places:[],trips:[]});const saveSv=()=>keep('tripsaved1',sv);
+const placeNow=from=>from?{n:$('from').value,at:home(),area:$('pin').value?'':$('area').value}:{n:here().to,at:destAt()};
+function drawSaved(){$('plist').innerHTML=sv.places.length?sv.places.map((p,i)=>`<li><div><b data-raw>${esc(p.label)}</b><small data-raw>${esc(p.n)}</small></div><span class="mv"><button type="button" data-pf="${i}">From</button><button type="button" data-pt="${i}">To</button><button type="button" data-pd="${i}" aria-label="Delete">✕</button></span></li>`).join(''):'<li>No saved places yet.</li>';
+ $('tlist').innerHTML=sv.trips.length?sv.trips.map((t,i)=>`<li><div><b data-raw>${esc(t.name)}</b><small>${nice(t.day)}${t.stops?.length?`, ${t.stops.length} extra stop${t.stops.length>1?'s':''}`:''}</small></div><span class="mv"><button type="button" data-to="${i}">Open</button><button type="button" data-td="${i}" aria-label="Delete">✕</button></span></li>`).join(''):'<li>No saved trips yet.</li>';
+ $('quick').innerHTML=sv.places.slice(0,6).map((p,i)=>`<button type="button" data-q="${i}" data-raw>${esc(p.label)}</button>`).join('');$('quick').hidden=!sv.places.length;
+ $('pwhich').innerHTML=`<option value="1">From: ${esc($('from').value)}</option><option value="0">To: ${esc(here().to)}</option>`}
+$('pf').addEventListener('submit',e=>{e.preventDefault();const p=placeNow($('pwhich').value==='1');if(!p.at)return;const label=$('plabel').value.trim()||p.n,i=sv.places.findIndex(x=>x.label.toLowerCase()===label.toLowerCase());if(i>=0)sv.places[i]={...p,label};else sv.places.push({...p,label});if(saveSv())say(i>=0?'Saved place updated':'Place saved');$('plabel').value='';drawSaved()});
+$('plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('plabel').value=b.dataset.l;$('plabel').focus()}});
+$('plist').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.pd!=null){const i=+d.pd,x=sv.places.splice(i,1)[0];saveSv();drawSaved();say('Place deleted',()=>{sv.places.splice(i,0,x);saveSv();drawSaved()})}else{choose(d.pf!=null,sv.places[+(d.pf??d.pt)]);go('routes');scrollTo({top:0})}});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(false,sv.places[+b.dataset.q])});
+$('tsave').addEventListener('click',()=>{const t={name:tripName(),day:$('day').value||today(),s:get(),stops:ms.slice(),want:$('pick').dataset.want||''},i=sv.trips.findIndex(x=>x.name===t.name&&x.day===t.day);if(i>=0)sv.trips[i]=t;else sv.trips.unshift(t);sv.trips=sv.trips.slice(0,40);if(saveSv())say('Trip saved');drawSaved()});
+$('tlist').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.td!=null){const i=+d.td,x=sv.trips.splice(i,1)[0];saveSv();drawSaved();say('Trip deleted',()=>{sv.trips.splice(i,0,x);saveSv();drawSaved()})}else{const t=sv.trips[+d.to];put({...base,...t.s,day:t.day<today()?today():t.day});ms=(t.stops||[]).slice();saveStops();$('pick').dataset.want=t.want;open=null;near=null;save();road();go('routes');scrollTo({top:0})}});
+
+// ===== Language =====
+function lang(l){document.documentElement.lang=l;$('lang').textContent=l==='te'?'English':'తెలుగు';window.setTr&&setTr(l==='te');if(l!==store('triplang1','en'))keep('triplang1',l);if(every.length){draw();drawSaved()}}
+$('lang').addEventListener('click',()=>lang(document.documentElement.lang==='te'?'en':'te'));
+combo('stop');$('day').min=today();$('edate').value=today();
+
 const hot=window.claude?.hot;hot?.snapshot?.(()=>get());
-start({});hot?.ready?.(d=>{if(d&&d.dest)start(d)});
+go('routes',1);start({});lang(store('triplang1','en'));hot?.ready?.(d=>{if(d&&d.dest)start(d)});
 }
 </script></body></html>
