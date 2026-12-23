@@ -24,4 +24,4 @@ Edit the right-hand text in `te.js`. Leave the English on the left as it is.
 ## Update prices
 
 Change them inside the app, or edit the numbers in the `const R=` line of `index.html`.
-After editing a file, raise `trip-compare-v8` to `v9` in `sw.js` so phones pick up the change.
+After editing a file, raise `trip-compare-v9` to `v10` in `sw.js` so phones pick up the change.
