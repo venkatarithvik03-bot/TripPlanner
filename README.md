@@ -18,4 +18,4 @@ Open the app address once with internet.
 ## Update prices
 
 Change them inside the app, or edit the numbers in the `const R=` line of `index.html`.
-After editing a file, raise `trip-compare-v2` to `v3` in `sw.js` so phones pick up the change.
+After editing a file, raise `trip-compare-v3` to `v4` in `sw.js` so phones pick up the change.
