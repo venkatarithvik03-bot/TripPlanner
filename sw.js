@@ -1,6 +1,6 @@
 // Change the version number whenever you edit index.html, so phones fetch the new copy.
-const CACHE = 'trip-compare-v6';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'trip-compare-v7';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
