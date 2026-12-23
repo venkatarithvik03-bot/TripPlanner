@@ -301,12 +301,13 @@ function draw(){try{drawMap()}catch(e){$('map').hidden=true}
  $('sub').textContent=`For ${n} ${n>1?'people':'person'}, ${info?'':'about '}${(km*2).toFixed(1).replace('.0','')} km there and back. Tap any row for steps and costs.`;
  $('list').innerHTML=O.map((o,i)=>`<details class="o${i?'':' first'}" data-n="${esc(o.n)}"${o.n===open?' open':''}><summary>${ico(o.n)}<div><h3>${esc(o.n)}</h3><small>${esc(o.s)}</small></div><div class="amt"><b>${inr(o.cost)}</b><small>${dur(o.m)}${n>1?'<br>'+inr(o.cost/n)+' each':''}</small></div><div class="bar"><i style="width:${Math.max(1,o[k]/mx*100)}%"></i></div></summary><div class="body"><div><h4>What to do</h4><ol class="st">${o.steps.map(s=>s.R?mview(s.R):`<li>${s}</li>`).join('')}</ol></div><div class="cost"><h4>Round-trip cost</h4>${o.rows.map(r=>`<div><span>${esc(r[0])}</span><span>${inr(r[1])}</span></div>`).join('')}${o.free?`<div><span>Women’s bus tickets</span><span>${esc(o.free)}</span></div>`:''}<div><span>Total</span><span>${inr(o.cost)}</span></div>${o.sure?`<small>${o.sure}</small>`:''}</div>${o.note?`<p class="note">${o.note}</p>`:''}<div class="lnk">${o.l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div></div></details>`).join('')
 last=O;cur=O.find(o=>o.n===open)||null;try{metroMap()}catch(e){}}
-let last=[],cur=null,ml=null;
+let last=[],cur=null,ml=null,fitM=0;
 // Draws the open option's metro lines and its boarding, change and exit stations on the map.
-function metroMap(){if(!mp)return;ml=ml||L.layerGroup().addTo(mp);ml.clearLayers();const R=cur?.steps.find(x=>x.R)?.R;if(!R)return;
+function metroMap(){if(!mp)return;ml=ml||L.layerGroup().addTo(mp);ml.clearLayers();const R=cur?.steps.find(x=>x.R)?.R;if(!R){if(fitM){fitM=0;mp.fitBounds(L.featureGroup(lay.getLayers()).getBounds(),{padding:[34,34]})}return}fitM=1;
  const C={Red:'#d4213d',Blue:'#1769d6',Green:'#13843f'},tip=(p,c,t)=>{const e=document.createElement('span');e.textContent=t;L.circleMarker(p,{radius:7,color:c,weight:4,fillColor:'#fff',fillOpacity:1}).bindTooltip(e,{permanent:true,direction:'bottom',offset:[0,8]}).addTo(ml)};
  R.legs.forEach((g,i)=>{L.polyline(g.via.map(x=>metro[x]),{color:C[g.l],weight:6}).addTo(ml);tip(metro[g.from],C[g.l],(i?'Change: ':'Board: ')+g.from)});
- const z=R.legs[R.legs.length-1];tip(metro[z.to],C[z.l],'Get down: '+z.to)}
+ const z=R.legs[R.legs.length-1];tip(metro[z.to],C[z.l],'Get down: '+z.to);
+ mp.fitBounds(L.featureGroup([...lay.getLayers(),...ml.getLayers()]).getBounds(),{padding:[44,44]})}
 $('list').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s||!s.parentNode.matches('.o'))return;const d=s.parentNode;open=d.open?'':d.dataset.n;cur=last.find(o=>o.n===open)||null;try{metroMap()}catch(e){}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('show').value=b.dataset.c;open=null;save();draw();$('chips').querySelector(`[data-c="${b.dataset.c}"]`).focus()});
 const save=()=>{try{localStorage.setItem('tripcompare1',JSON.stringify(get()))}catch(e){}};
