@@ -1,5 +1,5 @@
 // Change the version number whenever you edit index.html, so phones fetch the new copy.
-const CACHE = 'trip-compare-v9';
+const CACHE = 'trip-compare-v10';
 const FILES = ['./', 'index.html', 'te.js', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
 
 self.addEventListener('install', e => {

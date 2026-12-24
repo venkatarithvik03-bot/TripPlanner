@@ -182,12 +182,13 @@ const D={
  sw:{n:'Swarnagiri temple',q:'Swarnagiri Venkateswara Swamy Temple, Bhuvanagiri',at:[17.4938125,78.8510625],up:35.4,ug:14.9,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-bhongir-telangana/',toll:190},
  ya:{n:'Yadagirigutta temple',q:'Sri Lakshmi Narasimha Swamy Temple, Yadagirigutta',at:[17.5889608,78.9443093],up:56.3,ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/r/intercity/hyderabad-telangana-to-yadagirigutta-telangana/',toll:190},
  other:{n:'your destination',ug:16.5,ux:31.8,uber:'https://www.uber.com/in/en/intercity/',toll:0}};
+D['']={...D.other,n:''};
 const R=[['petrol','Petrol (₹/litre)',116.15],['bikeM','Bike mileage (km/litre)',45],['carM','Car mileage (km/litre)',15],['toll','Car toll, return (₹)',190],['selfR','Self-drive car (₹/day)',1500],['scoR','Rented scooter (₹/day)',600],['uberR','Uber Go (₹/km)',14.9],['olaR','Ola Mini (₹/km)',11],['rtR','Round-trip cab (₹/km)',20.5],['autoR','Auto (₹/km)',15],['qUber','Uber quote, round trip (₹)',''],['qOla','Ola quote, round trip (₹)',''],['qCab','Round-trip cab quote (₹)',''],['qSelf','Self-drive rent quote (₹)','']];
 $('rates').innerHTML=R.map(r=>`<label>${r[1]}<input id="${r[0]}" type="number" min="0" step="any"></label>`).join('');
 const ids=['dest','area','oname','oat','ofare','pin','pname','man','km','n','wom','t','show','sort','day','stay','bFood','bTix','bPark','bOther','bHotel','bNight',...R.map(r=>r[0])];
-const base={dest:'sw',area:'Miyapur',oname:'',oat:'',ofare:'',pin:'',pname:'',man:'',km:62,n:2,wom:0,t:'07:00',show:'all',sort:'cost',day:'',stay:3,bFood:'',bTix:'',bPark:'',bOther:'',bHotel:'',bNight:''};R.forEach(r=>base[r[0]]=r[2]);
+const base={dest:'',area:'Miyapur',oname:'',oat:'',ofare:'',pin:'',pname:'',man:'',km:'',n:2,wom:0,t:'07:00',show:'all',sort:'cost',day:'',stay:3,bFood:'',bTix:'',bPark:'',bOther:'',bHotel:'',bNight:''};R.forEach(r=>base[r[0]]=r[2]);
 const get=()=>Object.fromEntries(ids.map(i=>[i,$(i).value]));
-const put=s=>{ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(!D[$('dest').value]||$('dest').value==='other'&&!$('oat').value)$('dest').value='sw';const nw=new Date(),[lh,lm]=($('t').value||'07:00').split(':'),d0=today(nw.getHours()*60+nw.getMinutes()>lh*60+ +lm?1:0);if(!$('day').value||$('day').value<d0)$('day').value=d0;names()};
+const put=s=>{ids.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(!D[$('dest').value]||$('dest').value==='other'&&!$('oat').value)$('dest').value='';const nw=new Date(),[lh,lm]=($('t').value||'07:00').split(':'),d0=today(nw.getHours()*60+nw.getMinutes()>lh*60+ +lm?1:0);if(!$('day').value||$('day').value<d0)$('day').value=d0;names()};
 const names=()=>{const d=$('dest').value;$('to').value=d==='other'?$('oname').value:D[d].n;$('from').value=$('pin').value?$('pname').value||'Pinned location':$('area').value};
 const val=i=>Math.max(0,parseFloat($(i).value)||0);
 const pinAt=()=>{const s=$('pin').value;const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*(?:,|%2C)\s*\+?(-?\d{1,3}\.\d+)/i);return m?[+m[1],+m[2]]:null};
@@ -337,11 +338,12 @@ function options(){
  add({g:'pub',n:'Train, then auto',back:key==='sw'?M('15:55 17:10 19:10'):null,rm:S.m+run+20,s:tr?`Next train you can catch: ${clk(tr)}`:'No listed train after you arrive. Leave earlier',late:!tr,m:tr?tr+run+20-t0:S.m+run+35,rows:[['Home to station and back',S.c*2],[`Train, ${n} × ${inr(tf)} × 2`,tf*n*2],['Auto to temple and back',ta*2]],sure:'Train fare is from eRail. Auto fares are estimates.',steps:[...S.steps,`Buy an unreserved ticket at the counter or on the UTS app. ${tr?'Board the '+clk(tr)+' train.':'Listed trains: '+TL.map(clk).join(', ')+'.'}`,key==='sw'?'Get down at Bhongir (BG), about an hour later. Take an auto to the temple, 4 km, ₹50 to ₹80.':'Get down at Yadadri station and take an auto to the temple. The auto fare here is an estimate.',key==='sw'?'Return trains from Bhongir include 3:55 pm, 5:10 pm and 7:10 pm.':'Check the return train before you go. If it does not suit, come back by bus.'],note:'Timings change, so check the train for your date.',l:[['Check trains','https://erail.in/trains-between-stations/secunderabad-jn-SC/bhongir-BG'],map('transit','Open transit route')]});
  return O}
 let open=null,mp=null,lay=null,shown='';
-function drawMap(){const h=home(),d=destAt();if(!window.L||!h||!d)return;$('map').hidden=false;
+function drawMap(){const h=home(),d=destAt();if(!window.L||!h)return;$('map').hidden=false;
  const css=getComputedStyle(document.documentElement);
  if(!mp){mp=L.map('map',{scrollWheelZoom:matchMedia('(min-width:900px)').matches});mp.on('click',tapped);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(mp);lay=L.layerGroup().addTo(mp)}
- const id=ll(h)+ll(d)+(info?.line?.length||0)+(info?.via||'');if(id===shown)return;shown=id;lay.clearLayers();
+ const id=ll(h)+(d?ll(d):'')+(info?.line?.length||0)+(info?.via||'');if(id===shown)return;shown=id;lay.clearLayers();
  const txt=t=>{const e=document.createElement('span');e.textContent=t;return e},pt=(p,c,t)=>L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(txt(t),{permanent:true,direction:'top',offset:[0,-8]}).addTo(lay);
+ if(!d){pt(h,'#00616b',$('from').value||'Start');mp.invalidateSize();mp.setView(h,11);return}
  const ln=info?.line?.length?info.line:[h,d];
  if(info?.fline?.length)L.polyline(info.fline,{color:'#48666a',weight:5,opacity:.55}).bindTooltip(txt(`Fastest car route, ${info.fast} km`),{sticky:true}).addTo(lay);
  const main=L.polyline(ln,{color:'#cf3417',weight:6,dashArray:info?.line?.length?null:'6 10'}).bindTooltip(txt(`${info?info.city+' km':'Road distance not fetched yet'}`),{sticky:true}).addTo(lay);
@@ -360,6 +362,7 @@ function draw(){try{drawMap()}catch(e){$('map').hidden=true}
  const other=$('dest').value==='other';$('lFare').hidden=!other;
  const n=Math.max(1,Math.round(val('n'))),km=val('km')||1;
  $('status').textContent=$('man').value?'Using the distance you typed. Tap “Fetch road distance” to replace it.':busy||(info?`Road distance fetched: ${info.city} km one way${info.via?' through Uppal':''}${info.via&&info.fast>info.city*1.05?`, or ${info.fast} km by the fastest car route`:''}.`:'');
+ if(!destAt()&&!$('dest').value){every=[];last=[];cur=null;plan=null;wx=null;$('status').textContent='';$('best').textContent='Where do you want to go?';$('sub').textContent='Type a place in the To box to compare ways of getting there.';$('chips').innerHTML='';$('list').innerHTML='';$('bsum').innerHTML='';$('beach').textContent='';$('ret').innerHTML='';$('wxout').innerHTML='';$('wxtip').hidden=true;$('tsum').textContent=`${n} ${n>1?'people':'person'}, leaving ${clk(M($('t').value||'07:00')[0])}`;try{metroMap()}catch(e){}drawSaved();return}
  let O=options(),g=$('show').value;every=O;const has={all:()=>1,metro:o=>o.steps.some(x=>x.R),pub:o=>o.g==='pub',cab:o=>o.g==='cab',own:o=>o.g==='own'};if(!has[g])g='all';O=O.filter(has[g]);
  $('chips').innerHTML=[['all','All'],['metro','Metro'],['pub','Bus and train'],['cab','Cabs'],['own','Drive or ride']].map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===g}">${c[1]}</button>`).join('');
  $('tsum').textContent=`${n} ${n>1?'people':'person'}, leaving ${clk(M($('t').value||'07:00')[0])}`;
@@ -381,7 +384,7 @@ function metroMap(){if(!mp)return;ml=ml||L.layerGroup().addTo(mp);ml.clearLayers
  mp.fitBounds(L.featureGroup([...lay.getLayers(),...ml.getLayers()]).getBounds(),{padding:[44,44]})}
 $('list').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s||!s.parentNode.matches('.o'))return;const d=s.parentNode;open=d.open?'':d.dataset.n;cur=last.find(o=>o.n===open)||null;try{metroMap()}catch(e){}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('show').value=b.dataset.c;open=null;save();draw();$('chips').querySelector(`[data-c="${b.dataset.c}"]`).focus()});
-const save=()=>{try{localStorage.setItem('tripcompare1',JSON.stringify(get()))}catch(e){}};
+const save=()=>{try{localStorage.setItem('tripcompare1',JSON.stringify({...get(),v:2}))}catch(e){}};
 $('f').addEventListener('submit',e=>e.preventDefault());
 addEventListener('input',e=>{const i=e.target.id;if(!ids.includes(i))return;
  if(i==='km')$('man').value='1';
@@ -389,7 +392,7 @@ addEventListener('input',e=>{const i=e.target.id;if(!ids.includes(i))return;
 combo(true);combo(false);
 $('rf').addEventListener('click',()=>road(true));addEventListener('online',()=>{if(!info&&!$('man').value)road()});
 $('reset').addEventListener('click',()=>{put({...base,day:$('day').value});open=null;save();road()});
-const start=d=>{let s={};try{s=JSON.parse(localStorage.getItem('tripcompare1'))||{}}catch(e){}put({...base,...s,...(d&&d.dest?d:{})});draw();road()};
+const start=d=>{let s={};try{s=JSON.parse(localStorage.getItem('tripcompare1'))||{}}catch(e){}if(s.v!==2){delete s.dest;delete s.oname;delete s.oat;delete s.ofare;delete s.man;delete s.km}put({...base,...s,...(d&&d.dest?d:{})});draw();road()};
 if(self===top&&isSecureContext&&navigator.geolocation){$('gps').hidden=false;$('gps').addEventListener('click',()=>{$('status').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(g=>{$('pin').value=g.coords.latitude.toFixed(5)+', '+g.coords.longitude.toFixed(5);$('pname').value='My location';$('area').value='';names();$('man').value='';save();road()},()=>{$('status').textContent='Could not get your location. Allow location for this site, or type your area.'},{enableHighAccuracy:true,timeout:15000})})}
 if(self===top&&'serviceWorker'in navigator&&isSecureContext&&!/claude/.test(location.hostname)&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ===== Views: Routes, Plan, Stops, Spending, Saved =====
@@ -420,7 +423,7 @@ function backPlan(){if(!plan)return null;const[h,m]=($('t').value||'07:00').spli
  if(/Round-trip cab/.test(plan.n)&&lv>=1440)out.warn.push('The driver and cab usually cost more for an overnight stay. Ask for the price before you book.');
  out.leave=lv;out.home=lv+rm;out.last=latest.length?Math.min(...latest):null;return out}
 const at2=m=>clk(m)+(m>=1440?m>=2880?` (${Math.floor(m/1440)} days later)`:' (next day)':'');
-function drawPlan(){pickPlan();const b=budget(),B=backPlan();
+function drawPlan(){if(!$('dest').value){drawSaved();return}pickPlan();const b=budget(),B=backPlan();
  $('bsum').innerHTML=b.r.filter(x=>x[1]).map(x=>`<div><span>${x[0]}</span><span>${inr(x[1])}</span></div>`).join('')+`<div><span>Total for ${b.n} ${b.n>1?'people':'person'}</span><span>${inr(b.t)}</span></div>`;
  $('beach').textContent=b.n>1?`${inr(b.t/b.n)} each`:'';
  $('ret').innerHTML=B?`<ol class="st"><li>Leave home at ${clk(M($('t').value||'07:00')[0])}</li><li>Reach ${esc(here().to)} at about ${at2(B.arr)}</li>${B.miss?'':`<li>Start back at ${at2(B.leave)}</li><li>Reach home at about ${at2(B.home)}</li>`}</ol>${B.last!=null&&B.last>0?`<p>Latest safe time to start back: ${at2(B.last)}</p>`:''}${B.warn.map(w=>`<p class="warn">${w}</p>`).join('')}`:'';
@@ -484,7 +487,7 @@ function drawStops(msg){const P=multiPts();
 $('slist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.rm!=null){const k=+d.rm,x=ms.splice(k,1)[0];say('Stop removed',()=>{ms.splice(k,0,x);saveStops();multi()})}else{const k=+(d.up??d.dn),j=d.up!=null?k-1:k+1;[ms[k],ms[j]]=[ms[j],ms[k]]}saveStops();multi()});
 $('sclear').addEventListener('click',()=>{const o=ms;ms=[];saveStops();multi();say('All stops removed',()=>{ms=o;saveStops();multi()})});
 // Tries every order of the added stops (nearest-first beyond 7) and keeps the shortest loop.
-$('sbest').addEventListener('click',()=>{const A=destAt(),Z=home();let best=null;const len=o=>{let s=0,p=A;for(const x of o){s+=hav(p,x.at);p=x.at}return s+hav(p,Z)};
+$('sbest').addEventListener('click',()=>{const A=destAt(),Z=home();if(!A){say('Choose where you want to go first');return}let best=null;const len=o=>{let s=0,p=A;for(const x of o){s+=hav(p,x.at);p=x.at}return s+hav(p,Z)};
  if(ms.length<=7){const go2=(r,o)=>{if(!r.length){const l=len(o);if(!best||l<best.l)best={l,o}}r.forEach((x,i)=>go2([...r.slice(0,i),...r.slice(i+1)],[...o,x]))};go2(ms,[])}else{const r=ms.slice(),o=[];let p=A;while(r.length){r.sort((x,y)=>hav(p,x.at)-hav(p,y.at));p=r[0].at;o.push(r.shift())}best={o}}
  const same=best.o.every((x,i)=>x===ms[i]);ms=best.o;saveStops();multi();say(same?'This is already the shortest order':'Stops put in the shortest order')});
 
@@ -543,7 +546,7 @@ $('pf').addEventListener('submit',e=>{e.preventDefault();const p=placeNow($('pwh
 $('plabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('plabel').value=b.dataset.l;$('plabel').focus()}});
 $('plist').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.pd!=null){const i=+d.pd,x=sv.places.splice(i,1)[0];saveSv();drawSaved();say('Place deleted',()=>{sv.places.splice(i,0,x);saveSv();drawSaved()})}else{choose(d.pf!=null,sv.places[+(d.pf??d.pt)]);go('routes');scrollTo({top:0})}});
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(false,sv.places[+b.dataset.q])});
-$('tsave').addEventListener('click',()=>{const t={name:tripName(),day:$('day').value||today(),s:get(),stops:ms.slice(),want:$('pick').dataset.want||''},i=sv.trips.findIndex(x=>x.name===t.name&&x.day===t.day);if(i>=0)sv.trips[i]=t;else sv.trips.unshift(t);sv.trips=sv.trips.slice(0,40);if(saveSv())say('Trip saved');drawSaved()});
+$('tsave').addEventListener('click',()=>{if(!destAt()){say('Choose where you want to go first');return}const t={name:tripName(),day:$('day').value||today(),s:get(),stops:ms.slice(),want:$('pick').dataset.want||''},i=sv.trips.findIndex(x=>x.name===t.name&&x.day===t.day);if(i>=0)sv.trips[i]=t;else sv.trips.unshift(t);sv.trips=sv.trips.slice(0,40);if(saveSv())say('Trip saved');drawSaved()});
 $('tlist').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.td!=null){const i=+d.td,x=sv.trips.splice(i,1)[0];saveSv();drawSaved();say('Trip deleted',()=>{sv.trips.splice(i,0,x);saveSv();drawSaved()})}else{const t=sv.trips[+d.to];put({...base,...t.s,day:t.day<today()?today():t.day});ms=(t.stops||[]).slice();saveStops();$('pick').dataset.want=t.want;open=null;near=null;save();road();go('routes');scrollTo({top:0})}});
 
 // ===== Language =====
